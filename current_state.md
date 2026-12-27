@@ -13,7 +13,7 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 - Repository: `https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon`
 - Local clone: completed by user
 - Local deployment: Docker Compose (backend, simulator, frontend, video) on `localhost:4010` / `:4000`
-- Current branch / commit: `main` @ `1b489b0` ("Updated Phase 1 with all docs", user commit). Phase 2 changes are **uncommitted** pending user review.
+- Current branch / commit: `main` @ **`fa8020f`** — Phase 2 implementation reviewed and accepted; committed locally, **not pushed**. Message: `feat(incident): Phase 2 incident foundation — JSONL event store, lifecycle/invites, scoped REST+socket auth, lobby/join/room UI` (parent `1b489b0`, "Updated Phase 1 with all docs").
 - Node/npm versions: Node **v20.20.2** via fnm (installed this phase; `.node-version` pins it), npm from Node 20
 - Docker Compose service/container status: backend, simulator, frontend, video all built and running with Phase 2 code (backend rebuilt after `docker compose restart backend` persistence check)
 
@@ -33,7 +33,7 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 - [x] Audit reviewed and accepted by user.
 
 ## Phase
-**Phase 2 — Domain model and incident foundation** — implementation complete, awaiting user review (not committed).
+**Phase 2 — Domain model and incident foundation** — implementation complete, reviewed and accepted; committed locally as `fa8020f` (not pushed).
 
 Status: Complete within the approved simplified plan. Delivered:
 
