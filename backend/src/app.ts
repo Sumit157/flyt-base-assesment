@@ -8,6 +8,9 @@ import { controlRouter } from './control/router.js';
 import { FaultController } from './control/faults.js';
 import { SimClient } from './control/sim-client.js';
 import { VideoController } from './control/video.js';
+import { incidentRouter } from './incident/router.js';
+import { IncidentService } from './incident/service.js';
+import { JsonlEventStore } from './incident/store.js';
 import { RetainedStore } from './socket/retained.js';
 import { attachSocket } from './socket/server.js';
 
@@ -20,6 +23,10 @@ export interface AppOptions {
   videoRtspInternal: string;
   videoWhepPublicUrl: string;
   videoSampleFiles: string[];
+  /** Directory holding per-incident events.jsonl files (ADR-001). */
+  dataDir: string;
+  inviteTtlSeconds?: number;
+  now?: () => number;
 }
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -32,11 +39,23 @@ export function createApp(opts: AppOptions) {
   const startedAt = Date.now();
   let simConnected = false;
   let faults: FaultController | undefined;
+  let incidents: IncidentService | undefined;
+
+  // Replays persisted incidents at construction; throws on corrupt logs (ADR-001).
+  const store = new JsonlEventStore(opts.dataDir, opts.now ?? Date.now);
 
   const hub = attachSocket(httpServer, {
     simSharedSecret: opts.simSharedSecret,
     corsOrigin: opts.corsOrigin,
     retained,
+    incidents: () => {
+      if (!incidents) return undefined;
+      const svc = incidents;
+      return {
+        validateToken: (token: string) => svc.validateToken(token),
+        view: (incidentId: string) => svc.view(incidentId),
+      };
+    },
     onCommand: async (cmd: Command): Promise<CommandAck> => {
       try {
         return await sim.command(cmd);
@@ -48,6 +67,14 @@ export function createApp(opts: AppOptions) {
       simConnected = connected;
     },
     faults: () => faults,
+  });
+
+  incidents = new IncidentService({
+    store,
+    now: opts.now,
+    inviteTtlSeconds: opts.inviteTtlSeconds,
+    onChange: (incidentId) => hub.broadcastIncidentState(incidentId),
+    onEnded: (incidentId, endedAt) => hub.broadcastIncidentEnded(incidentId, endedAt),
   });
 
   const video = new VideoController({
@@ -93,9 +120,11 @@ export function createApp(opts: AppOptions) {
 
   app.use('/api/control', controlRouter(sim, video, faults));
 
+  app.use('/api/incidents', incidentRouter(incidents));
+
   app.get('/dashboard', (_req, res) => res.sendFile(join(publicDir, 'dashboard.html')));
   app.use('/dashboard', express.static(publicDir));
   app.get('/', (_req, res) => res.redirect('/dashboard'));
 
-  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults };
+  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults, incidents };
 }

@@ -17,6 +17,8 @@ automatically. The defaults work.
 | `CESIUM_ION_TOKEN` | empty | Optional Cesium ion token for World Terrain. Empty uses the token bundled with CesiumJS. |
 | `VIDEO_AUTOSTART` | `true` | Start one video stream per drone at boot. |
 | `API_URL`, `WHEP_URL` | `http://localhost:4000`, `http://localhost:8889` | What the browser calls. Change only if ports change. |
+| `DATA_DIR` | `<repo>/data` (Docker: `/app/data`, bind-mounted to `./data`) | Where incident event logs live. One `incidents/{id}/events.jsonl` per incident. |
+| `INVITE_TTL_SECONDS` | `86400` | How long an invite code stays valid. |
 
 ## Control API
 
@@ -52,6 +54,49 @@ curl localhost:4000/api/health
 
 Device ids are `drone-1`, `dock-1`, `drone-2`, `dock-2`, and so on. `reset`
 puts every drone back on its dock with a full battery.
+
+## Incident API
+
+`/api/incidents` runs the incident lifecycle (ADR-001..004). Everything except
+create and join needs a session credential:
+`Authorization: Bearer <credential>`, where the credential is the 43-character
+base64url string returned **once** in the create/join response (only its SHA-256
+hash is stored server-side).
+
+| Method | Path | Body | Purpose |
+|---|---|---|---|
+| POST | `/incidents` | `{ name, displayName, credential, requestId, location? }` | Create; creator becomes owner. `requestId` makes retries idempotent. Returns `{ incident, participant, credential }` |
+| POST | `/incidents/join` | `{ token, displayName, credential, requestId }` | Join by invite code (token resolves its own incident) |
+| GET | `/incidents/:id` | | `{ incident, participants }` for members |
+| GET | `/incidents/:id/me` | | Your `{ incident, participant }` |
+| POST | `/incidents/:id/leave` | | Leave (owner cannot leave) |
+| POST | `/incidents/:id/end` | | Owner only. Closes the incident, revokes every session and invite |
+| POST | `/incidents/:id/invites` | `{ role? }` | Owner only. Returns the raw code once: `{ invite: { ..., code } }` |
+| GET | `/incidents/:id/invites` | | Owner only. Invite metadata (never the raw code) |
+| DELETE | `/incidents/:id/invites/:inviteId` | | Owner only. Revoke one invite |
+
+Errors are `{ "error": "<code>" }`: `invalid_request` (400), `unauthorized` (401),
+`forbidden` / `incident_closed` / `owner_required` / `invite_invalid` /
+`invite_expired` / `invite_revoked` (403), `not_found` (404),
+`idempotency_conflict` (409), `store_error` (500).
+
+```bash
+# full flow: create → invite → join → read → end
+CRED='demo-credential-0123456789012345678901234567890'
+curl -s -X POST localhost:4000/api/incidents -H 'content-type: application/json' \
+  -d "{\"name\":\"Fire\",\"displayName\":\"Ana\",\"credential\":\"$CRED\",\"requestId\":\"$RANDOM$RANDOM\"}"
+# => { "incident": { "id": "<INC>", ... }, "participant": { ... }, "credential": "..." }
+curl -s -X POST "localhost:4000/api/incidents/<INC>/invites" \
+  -H "authorization: Bearer $CRED" -H 'content-type: application/json' -d '{}'
+# => { "invite": { ..., "code": "<TOKEN>" } }  — shown exactly once
+curl -s -X POST localhost:4000/api/incidents/join -H 'content-type: application/json' \
+  -d "{\"token\":\"<TOKEN>\",\"displayName\":\"Ben\",\"credential\":\"<other-43-char>\",\"requestId\":\"$RANDOM$RANDOM\"}"
+curl -s "localhost:4000/api/incidents/<INC>" -H "authorization: Bearer $CRED"
+curl -s -X POST "localhost:4000/api/incidents/<INC>/end" -H "authorization: Bearer $CRED"
+```
+
+Incident state also pushes over socket.io (see Socket protocol). The browser UI
+is at `/lobby` (create or paste a code), `/join/<code>` and `/incident/<id>`.
 
 ## Fault injection
 
@@ -92,6 +137,17 @@ The cockpit talks to the backend the same way the real FlytBase Cockpit does:
 - Topic `devices` gives `DeviceInfo[]` and is re-sent when drones are added or removed.
 - Device topics are `flytbase/{deviceId}/telemetry/{attribute}`.
 
+Incident rooms (Phase 2) piggyback on the same connection:
+
+- Add `auth: { incident_token: "<credential>" }` to the handshake. An **invalid or
+  revoked** token rejects the connection with `unauthorized`; omitting the token
+  keeps the plain telemetry connection exactly as before.
+- A valid token joins the socket to room `incident:{id}`. The server then pushes
+  `incident:state` (`{ incident, participants }`) on connect and after every roster
+  change, and `incident:ended` (`{ incidentId, endedAt }`) when the owner ends it.
+- Room membership only filters these two broadcasts — it never authorises anything.
+  Telemetry topics stay globally subscribable (ADR-004).
+
 | Attribute | Rate | Payload (types in `protocol/src/index.ts`) |
 |---|---|---|
 | `heartbeat` | 1 Hz | `{ connected, system_time, device_heartbeat_timestamp }` |
@@ -112,6 +168,10 @@ The cockpit talks to the backend the same way the real FlytBase Cockpit does:
 | Change how the drone flies | `simulator/src/drone.ts`. `tick()` is the whole state machine. |
 | Add a new fault | `protocol/src/index.ts` (`FaultKind`), `backend/src/control/faults.ts`, a button in `backend/public/dashboard.html`. |
 | Add a page or panel | `frontend/src/pages/CockpitPage.tsx` and `frontend/src/components/`. Subscriptions come from `frontend/src/hooks/useDeviceSubscriptions.ts`. |
+| Add an incident event or field | `protocol/src/index.ts` (type + `IncidentEvent` union), `backend/src/incident/store.ts` (replay applies it), `backend/src/incident/service.ts` (produce it). |
+| Change incident access rules | `backend/src/incident/auth.ts` (middleware) and `backend/src/incident/service.ts` (`resolveSession`, `requireOwner`). Tests in `backend/tests/auth.test.ts`. |
+| Add an incident UI flow | `frontend/src/pages/` (Lobby/Join/Incident), `frontend/src/api/incident.ts`, `frontend/src/incident/session.ts`. |
 
 Rules that keep it simple: the services only share `protocol/`, each service has
-its own Dockerfile and README, and nothing persists between restarts.
+its own Dockerfile and README, telemetry state does not persist between restarts,
+and incident history persists as append-only JSONL under `data/` (git-ignored).

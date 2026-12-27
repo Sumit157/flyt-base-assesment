@@ -6,7 +6,8 @@ Read this before changing anything. The human-facing guide is [README.md](README
 
 A self-contained drone cockpit used as a base layer for a hackathon. Participants
 add a feature. Four Docker services plus a shared types
-package. No auth, no database, no external accounts. Nothing persists between restarts.
+package. No auth, no database, no external accounts. Telemetry resets on restart;
+incident history persists as append-only JSONL under `data/` (git-ignored).
 
 ## Repo map
 
@@ -21,7 +22,8 @@ package. No auth, no database, no external accounts. Nothing persists between re
 
 Key files:
 
-- `backend/src/socket/server.ts`: handshake, `Subscribe`/`Unsubscribe`, publish with retain.
+- `backend/src/socket/server.ts`: handshake, `Subscribe`/`Unsubscribe`, publish with retain, incident room broadcasts.
+- `backend/src/incident/store.ts`: append-only JSONL event store + replay indexes; `service.ts`: lifecycle/invites/idempotency; `auth.ts`/`router.ts`: `/api/incidents` routes and the 401/403 chain.
 - `backend/src/control/router.ts`: every `/api/control/*` route.
 - `backend/src/control/faults.ts`: fault windows and video fault timers.
 - `backend/src/control/video.ts`: MediaMTX path add/delete, stream modes, which clip each drone plays (`sampleFile()`, rotates by drone number).

@@ -13,13 +13,19 @@ export class SocketClient {
 
   private socket: Socket | null = null;
   private handlers = new Map<string, Set<Handler>>();
+  private eventListeners = new Map<string, Set<Handler>>();
   private statusListeners = new Set<(s: SocketStatus) => void>();
 
-  connect(url: string, orgId: string): void {
+  /**
+   * `incidentToken` joins the connection to an incident room: the server validates it at
+   * the handshake and pushes `incident:state`/`incident:ended` (ADR-004). Omit it for the
+   * plain telemetry connection.
+   */
+  connect(url: string, orgId: string, incidentToken?: string): void {
     if (this.socket) this.disconnect();
     this.setStatus('connecting');
     const socket = io(url, {
-      auth: { 'org-id': orgId },
+      auth: { 'org-id': orgId, ...(incidentToken ? { incident_token: incidentToken } : {}) },
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
@@ -33,7 +39,13 @@ export class SocketClient {
       }
     });
 
-    socket.on('connect_error', () => {
+    socket.on('connect_error', (err: Error) => {
+      // A rejected incident credential stays rejected (revoked/closed session): stop
+      // retrying instead of hammering the handshake every 2 s.
+      if (err.message === 'unauthorized') {
+        this.setStatus('disconnected');
+        return;
+      }
       this.setStatus('reconnecting');
       // A middleware rejection (server refusing connections) leaves the socket inactive:
       // socket.io will not retry by itself, so we re-kick it after a pause.
@@ -62,8 +74,9 @@ export class SocketClient {
 
     socket.onAny((event: string, payload: unknown) => {
       const set = this.handlers.get(event);
-      if (!set) return;
-      for (const h of set) h(payload);
+      if (set) for (const h of set) h(payload);
+      const listeners = this.eventListeners.get(event);
+      if (listeners) for (const h of listeners) h(payload);
     });
   }
 
@@ -100,6 +113,22 @@ export class SocketClient {
         this.handlers.delete(topic);
         if (this.socket?.connected) this.socket.emit(CLIENT_EVENTS.UNSUBSCRIBE, { topic });
       }
+    };
+  }
+
+  /** Listens to a server-pushed event (e.g. `incident:state`) without sending Subscribe. */
+  listen(event: string, handler: Handler): () => void {
+    let set = this.eventListeners.get(event);
+    if (!set) {
+      set = new Set();
+      this.eventListeners.set(event, set);
+    }
+    set.add(handler);
+    return () => {
+      const current = this.eventListeners.get(event);
+      if (!current) return;
+      current.delete(handler);
+      if (current.size === 0) this.eventListeners.delete(event);
     };
   }
 

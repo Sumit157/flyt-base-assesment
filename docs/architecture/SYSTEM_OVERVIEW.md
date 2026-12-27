@@ -11,6 +11,20 @@ The starter kit is understood to contain:
 
 Do not assume exact implementation details until confirmed against the local checkout.
 
+## Phase 2 as-built (incident foundation)
+- `backend/src/incident/`: `store.ts` (append-only JSONL event store + replay-derived
+  indexes, `data/incidents/{id}/events.jsonl`), `service.ts` (lifecycle, invites,
+  idempotency, session resolution), `auth.ts` (401/403 middleware), `router.ts`
+  (`/api/incidents` routes). See ADR-001..004.
+- `protocol/src/index.ts` gained the incident types, REST DTOs, error codes and the
+  `incident:state` / `incident:ended` socket events (server → client only).
+- Socket.IO: the existing `/` namespace validates an optional `incident_token` at the
+  handshake and joins valid sessions to room `incident:{id}`; telemetry paths are
+  unchanged and room membership is broadcast filtering only, never authorisation.
+- Frontend: `/lobby`, `/join/:token`, `/incident/:id` pages plus a per-incident
+  session helper (`frontend/src/incident/session.ts`); the cockpit stays at `/`.
+- Persistence: JSONL only (ADR-001), bind-mounted as `./data` in Docker, git-ignored.
+
 ## Target logical architecture
 ```text
 Browser clients

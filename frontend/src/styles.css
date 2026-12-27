@@ -157,3 +157,31 @@ h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacin
 }
 .video-state-reconnecting { color: var(--caution-30); }
 .video-state-live { color: var(--success-50); }
+
+/* Incident lobby / join / room pages */
+.lobby { height: 100%; display: flex; flex-direction: column; background: var(--bg-default); }
+.lobby-main { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 32px 16px; }
+.lobby-card { width: min(420px, 100%); padding: 18px; }
+.lobby-form { display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); }
+.field input, .invite-create select {
+  background: var(--bg-level-2); border: 1px solid var(--outline-primary); border-radius: 6px;
+  padding: 9px 10px; color: var(--text-1); font: inherit;
+}
+.field input:focus, .invite-create select:focus { outline: none; border-color: var(--primary-200); }
+.form-error { color: var(--error-50); font-size: 13px; background: var(--error-container); border-radius: 6px; padding: 8px 10px; width: min(420px, 100%); }
+.invite-code-label { margin: 0 0 12px; font-size: 13px; }
+.invite-code-label code { color: var(--text-1); }
+.incident-main { align-items: stretch; max-width: 760px; width: 100%; margin: 0 auto; }
+.incident-header .incident-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin-top: 6px; }
+.incident-actions { display: flex; gap: 8px; margin-top: 12px; }
+.roster { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.roster-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 6px; background: var(--surface-default); }
+.invite-create { display: flex; gap: 8px; margin-bottom: 10px; }
+.fresh-invite {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--success-container); border: 1px solid var(--success-50); border-radius: 6px;
+  padding: 8px 10px; font-size: 13px; margin-bottom: 10px; color: var(--text-1);
+}
+.fresh-invite code { word-break: break-all; }

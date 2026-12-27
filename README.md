@@ -177,7 +177,23 @@ Each folder has its own README with more detail.
 | Badge says `socket disconnected` | Backend not up yet. `curl localhost:4000/api/health`. |
 | Port 4010 or 4000 already in use | Change `ports:` in `docker-compose.yml` and `API_URL` in `.env`. |
 | Changes not showing up | Use `docker compose watch`, not `up`. Or rebuild that service: `docker compose up --build -d frontend`. |
-| Everything is weird | `docker compose down && docker compose up --build`. Nothing persists between restarts. |
+| Everything is weird | `docker compose down && docker compose up --build`. Telemetry state resets; incidents persist in `data/`. |
+
+## Incidents
+
+Phase 2 adds live incident response on top of the starter cockpit:
+
+- Open http://localhost:4010/**lobby** — create an incident (you become the owner)
+  or paste an invite code.
+- Share an invite link from the incident page (owner only, shown once). It opens
+  at `/join/<code>`; anyone with the link joins with just a name.
+- The incident page shows the live participant roster, invite creation/revocation,
+  leave and end. Ending revokes every session and invite immediately.
+- Incident history is append-only JSONL under `data/` (git-ignored, bind-mounted
+  in Docker), so incidents survive restarts. Everything else still resets.
+- The cockpit map stays at `/` and links to the lobby from its header.
+
+Details, API tables and error codes: [docs/reference.md](docs/reference.md).
 
 ## Running without Docker
 

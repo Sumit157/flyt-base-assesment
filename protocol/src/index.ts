@@ -217,3 +217,208 @@ export interface ActiveFault {
   until: number | null;
   value?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Incident domain (Phase 2) — see docs/architecture/adr/ADR-001..004
+
+export type IncidentStatus = 'open' | 'closed';
+
+export type ParticipantRole = 'owner' | 'operator' | 'participant' | 'reviewer';
+
+/** Incident as exposed over REST/socket. No hashes, no secrets. */
+export interface Incident {
+  id: string;
+  name: string;
+  status: IncidentStatus;
+  location?: string;
+  createdAt: string;
+  endedAt?: string;
+  ownerParticipantId: string;
+}
+
+export interface Participant {
+  id: string;
+  incidentId: string;
+  displayName: string;
+  role: ParticipantRole;
+  joinedAt: string;
+  leftAt?: string;
+}
+
+/** Invite metadata safe to expose; the raw token exists only in the create response. */
+export interface Invite {
+  id: string;
+  incidentId: string;
+  role: ParticipantRole;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt?: string;
+}
+
+export interface CreatedInvite extends Invite {
+  /** Raw token — returned exactly once, never stored or re-readable. */
+  code: string;
+}
+
+// --- Event log envelope (one JSONL line per event, see ADR-001) ---
+
+export type IncidentEventType =
+  | 'incident.created'
+  | 'participant.joined'
+  | 'participant.left'
+  | 'invite.created'
+  | 'invite.revoked'
+  | 'incident.ended';
+
+export interface IncidentEventBase {
+  incidentId: string;
+  /** Monotonic and gapless per incident; assigned inside the synchronous append. */
+  sequence: number;
+  eventId: string;
+  /** Server ISO timestamps; client timestamps are informational only. */
+  occurredAt: string;
+  receivedAt: string;
+  actorId?: string;
+}
+
+export interface IncidentCreatedPayload {
+  requestId: string;
+  name: string;
+  location?: string;
+  owner: {
+    participantId: string;
+    displayName: string;
+    role: ParticipantRole;
+    sessionHash: string;
+  };
+}
+
+export interface ParticipantJoinedPayload {
+  requestId: string;
+  participantId: string;
+  displayName: string;
+  role: ParticipantRole;
+  sessionHash: string;
+  inviteId: string;
+}
+
+export interface ParticipantLeftPayload {
+  participantId: string;
+}
+
+export interface InviteCreatedPayload {
+  inviteId: string;
+  role: ParticipantRole;
+  tokenHash: string;
+  expiresAt: string;
+}
+
+export interface InviteRevokedPayload {
+  inviteId: string;
+  reason: 'owner_revoked' | 'incident_ended';
+}
+
+export interface IncidentEndedPayload {
+  endedBy: string;
+}
+
+export type IncidentEvent =
+  | (IncidentEventBase & { type: 'incident.created'; payload: IncidentCreatedPayload })
+  | (IncidentEventBase & { type: 'participant.joined'; payload: ParticipantJoinedPayload })
+  | (IncidentEventBase & { type: 'participant.left'; payload: ParticipantLeftPayload })
+  | (IncidentEventBase & { type: 'invite.created'; payload: InviteCreatedPayload })
+  | (IncidentEventBase & { type: 'invite.revoked'; payload: InviteRevokedPayload })
+  | (IncidentEventBase & { type: 'incident.ended'; payload: IncidentEndedPayload });
+
+// --- REST DTOs (/api/incidents) ---
+
+export interface CreateIncidentRequest {
+  name: string;
+  displayName: string;
+  /** Client-generated 256-bit credential; only its SHA-256 hash is stored server-side. */
+  credential: string;
+  /** One uuid per logical form submission, reused on retry (idempotency key). */
+  requestId: string;
+  location?: string;
+}
+
+export interface JoinIncidentRequest {
+  token: string;
+  displayName: string;
+  credential: string;
+  requestId: string;
+}
+
+export interface CreateInviteRequest {
+  role?: ParticipantRole;
+}
+
+export interface IncidentView {
+  incident: Incident;
+  participants: Participant[];
+}
+
+export interface IncidentResponse {
+  incident: Incident;
+  participants: Participant[];
+}
+
+export interface MeResponse {
+  incident: Incident;
+  participant: Participant;
+}
+
+export interface CreateIncidentResponse {
+  incident: Incident;
+  participant: Participant;
+}
+
+export interface JoinIncidentResponse {
+  incident: Incident;
+  participant: Participant;
+}
+
+export interface CreateInviteResponse {
+  invite: CreatedInvite;
+}
+
+export interface InviteListResponse {
+  invites: Invite[];
+}
+
+export const INCIDENT_ERRORS = {
+  INVALID_REQUEST: 'invalid_request',
+  UNAUTHORIZED: 'unauthorized',
+  FORBIDDEN: 'forbidden',
+  INCIDENT_CLOSED: 'incident_closed',
+  OWNER_REQUIRED: 'owner_required',
+  INVITE_INVALID: 'invite_invalid',
+  INVITE_EXPIRED: 'invite_expired',
+  INVITE_REVOKED: 'invite_revoked',
+  NOT_FOUND: 'not_found',
+  IDEMPOTENCY_CONFLICT: 'idempotency_conflict',
+  STORE_ERROR: 'store_error',
+} as const;
+
+export type IncidentErrorCode = (typeof INCIDENT_ERRORS)[keyof typeof INCIDENT_ERRORS];
+
+export interface IncidentErrorResponse {
+  error: IncidentErrorCode | string;
+}
+
+// --- Socket.IO incident events (Phase 2: server → client only) ---
+
+export const INCIDENT_SOCKET_EVENTS = {
+  STATE: 'incident:state',
+  ENDED: 'incident:ended',
+} as const;
+
+export interface IncidentStateEvent {
+  incident: Incident;
+  participants: Participant[];
+}
+
+export interface IncidentEndedEvent {
+  incidentId: string;
+  endedAt: string;
+}
