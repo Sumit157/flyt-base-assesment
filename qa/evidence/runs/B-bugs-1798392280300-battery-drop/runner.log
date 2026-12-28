@@ -1,0 +1,18 @@
+[2026-12-27T17:28:39.547Z] injected bug: battery-drop
+[2026-12-27T17:28:39.549Z] running deterministic suite
+[2026-12-27T17:28:39.758Z] PASS O1-lifecycle
+[2026-12-27T17:28:41.277Z] PASS O2-presence
+[2026-12-27T17:28:45.883Z] FAIL O3-freshness-live
+[2026-12-27T17:28:45.884Z] FAIL O4-telemetry-flow
+[2026-12-27T17:28:46.031Z] PASS O5-annotations
+[2026-12-27T17:28:49.866Z] PASS O6-collab-delivery
+[2026-12-27T17:28:49.868Z] PASS O6-wire-sequence
+[2026-12-27T17:28:50.398Z] PASS O7-image-validation
+[2026-12-27T17:28:52.023Z] PASS O8-video-availability
+[2026-12-27T17:28:52.803Z] PASS O9-reconnect-recovery
+[2026-12-27T17:28:54.189Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:29:02.011Z] FAIL O13-environment-self-report
+[2026-12-27T17:29:02.018Z] running exploratory agent
+[2026-12-27T17:29:05.753Z] exploratory agent ran 4 probes
+[2026-12-27T17:29:05.833Z] diagnostic agent: telemetry-freshness-honest → confirmed-defect (0.7)
+[2026-12-27T17:29:05.868Z] round complete: 3 oracle failures, 1 explorer anomalies

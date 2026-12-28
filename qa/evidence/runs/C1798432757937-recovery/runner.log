@@ -1,0 +1,22 @@
+[2026-12-28T04:48:20.674Z] baseline: all toggles OFF
+[2026-12-28T04:48:20.675Z] running deterministic suite
+[2026-12-28T04:48:20.787Z] PASS O1-lifecycle
+[2026-12-28T04:48:22.283Z] PASS O2-presence
+[2026-12-28T04:48:23.887Z] PASS O2b-join-presence
+[2026-12-28T04:48:28.431Z] PASS O3-freshness-live
+[2026-12-28T04:48:28.431Z] PASS O4-telemetry-flow
+[2026-12-28T04:48:28.494Z] PASS O5-annotations
+[2026-12-28T04:48:32.139Z] PASS O6-collab-delivery
+[2026-12-28T04:48:32.140Z] PASS O6-wire-sequence
+[2026-12-28T04:48:32.329Z] PASS O7-image-validation
+[2026-12-28T04:48:34.403Z] PASS O8-video-availability
+[2026-12-28T04:48:35.011Z] PASS O9-reconnect-recovery
+[2026-12-28T04:48:36.350Z] PASS O10-cross-incident-isolation
+[2026-12-28T04:48:44.021Z] PASS O13-environment-self-report
+[2026-12-28T04:48:44.022Z] running browser suite
+[2026-12-28T04:48:45.173Z] PASS UI1-create-join
+[2026-12-28T04:48:49.956Z] PASS UI2-presence
+[2026-12-28T04:48:55.360Z] PASS UI3-chat-cross-browser
+[2026-12-28T04:48:55.645Z] running exploratory agent
+[2026-12-28T04:48:59.219Z] exploratory agent ran 4 probes
+[2026-12-28T04:48:59.222Z] round complete: 0 oracle failures, 0 explorer anomalies

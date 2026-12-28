@@ -1,0 +1,16 @@
+{
+  "name": "qa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Independent agentic QA system for the FlytBase incident workspace (runs outside the product runtime).",
+  "scripts": {
+    "suite": "node src/run-suite.js",
+    "evaluate": "node src/evaluate.js",
+    "report": "node src/report.js"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0",
+    "socket.io-client": "^4.8.0"
+  }
+}

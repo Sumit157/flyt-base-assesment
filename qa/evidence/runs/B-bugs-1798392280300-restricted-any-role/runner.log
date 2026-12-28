@@ -1,0 +1,17 @@
+[2026-12-27T17:27:19.800Z] injected bug: restricted-any-role
+[2026-12-27T17:27:19.801Z] running deterministic suite
+[2026-12-27T17:27:19.942Z] PASS O1-lifecycle
+[2026-12-27T17:27:21.383Z] PASS O2-presence
+[2026-12-27T17:27:25.988Z] PASS O3-freshness-live
+[2026-12-27T17:27:25.990Z] PASS O4-telemetry-flow
+[2026-12-27T17:27:26.225Z] FAIL O5-annotations
+[2026-12-27T17:27:30.085Z] PASS O6-collab-delivery
+[2026-12-27T17:27:30.087Z] PASS O6-wire-sequence
+[2026-12-27T17:27:30.425Z] PASS O7-image-validation
+[2026-12-27T17:27:32.067Z] PASS O8-video-availability
+[2026-12-27T17:27:32.765Z] PASS O9-reconnect-recovery
+[2026-12-27T17:27:34.302Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:27:42.042Z] PASS O13-environment-self-report
+[2026-12-27T17:27:42.046Z] running exploratory agent
+[2026-12-27T17:27:45.661Z] exploratory agent ran 4 probes
+[2026-12-27T17:27:45.690Z] round complete: 1 oracle failures, 0 explorer anomalies

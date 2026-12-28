@@ -1,0 +1,28 @@
+[2026-12-28T03:38:06.005Z] injected combo: chat-to-sender-only + presence-on-join
+[2026-12-28T03:38:06.006Z] running deterministic suite
+[2026-12-28T03:38:06.101Z] PASS O1-lifecycle
+[2026-12-28T03:38:07.605Z] PASS O2-presence
+[2026-12-28T03:38:09.087Z] FAIL O2b-join-presence
+[2026-12-28T03:38:13.609Z] PASS O3-freshness-live
+[2026-12-28T03:38:13.610Z] PASS O4-telemetry-flow
+[2026-12-28T03:38:13.710Z] PASS O5-annotations
+[2026-12-28T03:38:17.375Z] FAIL O6-collab-delivery
+[2026-12-28T03:38:17.379Z] PASS O6-wire-sequence
+[2026-12-28T03:38:17.647Z] PASS O7-image-validation
+[2026-12-28T03:38:19.731Z] PASS O8-video-availability
+[2026-12-28T03:38:20.261Z] PASS O9-reconnect-recovery
+[2026-12-28T03:38:21.574Z] PASS O10-cross-incident-isolation
+[2026-12-28T03:38:29.267Z] PASS O13-environment-self-report
+[2026-12-28T03:38:29.268Z] running browser suite
+[2026-12-28T03:38:44.126Z] PASS UI1-create-join
+[2026-12-28T03:38:44.135Z] FAIL UI2-presence
+[2026-12-28T03:39:24.290Z] browser suite error: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Send' })[22m
+[2m    - locator resolved to <button type="submit" class="btn btn-primary btn-small">Send</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+[2026-12-28T03:39:24.293Z] running exploratory agent
+[2026-12-28T03:39:27.875Z] exploratory agent ran 4 probes
+[2026-12-28T03:39:27.882Z] round complete: 3 oracle failures, 0 explorer anomalies

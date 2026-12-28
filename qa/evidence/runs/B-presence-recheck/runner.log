@@ -1,0 +1,35 @@
+[2026-12-27T17:34:57.461Z] injected bug: presence-on-join
+[2026-12-27T17:34:57.469Z] running deterministic suite
+[2026-12-27T17:34:57.753Z] PASS O1-lifecycle
+[2026-12-27T17:34:59.313Z] PASS O2-presence
+[2026-12-27T17:35:05.403Z] PASS O3-freshness-live
+[2026-12-27T17:35:05.405Z] PASS O4-telemetry-flow
+[2026-12-27T17:35:05.578Z] PASS O5-annotations
+[2026-12-27T17:35:09.540Z] PASS O6-collab-delivery
+[2026-12-27T17:35:09.543Z] PASS O6-wire-sequence
+[2026-12-27T17:35:10.077Z] PASS O7-image-validation
+[2026-12-27T17:35:12.215Z] PASS O8-video-availability
+[2026-12-27T17:35:13.020Z] PASS O9-reconnect-recovery
+[2026-12-27T17:35:14.455Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:35:22.270Z] PASS O13-environment-self-report
+[2026-12-27T17:35:22.273Z] running exploratory agent
+[2026-12-27T17:35:25.937Z] exploratory agent ran 4 probes
+[2026-12-27T17:35:25.988Z] round complete: 0 oracle failures, 0 explorer anomalies
+[2026-12-27T17:35:53.248Z] injected bug: presence-on-join
+[2026-12-27T17:35:53.254Z] running deterministic suite
+[2026-12-27T17:35:53.483Z] PASS O1-lifecycle
+[2026-12-27T17:35:54.960Z] PASS O2-presence
+[2026-12-27T17:35:56.476Z] FAIL O2b-join-presence
+[2026-12-27T17:36:01.051Z] PASS O3-freshness-live
+[2026-12-27T17:36:01.053Z] PASS O4-telemetry-flow
+[2026-12-27T17:36:01.262Z] PASS O5-annotations
+[2026-12-27T17:36:05.087Z] PASS O6-collab-delivery
+[2026-12-27T17:36:05.089Z] PASS O6-wire-sequence
+[2026-12-27T17:36:05.674Z] PASS O7-image-validation
+[2026-12-27T17:36:07.778Z] PASS O8-video-availability
+[2026-12-27T17:36:08.387Z] PASS O9-reconnect-recovery
+[2026-12-27T17:36:09.827Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:36:17.587Z] PASS O13-environment-self-report
+[2026-12-27T17:36:17.591Z] running exploratory agent
+[2026-12-27T17:36:21.296Z] exploratory agent ran 4 probes
+[2026-12-27T17:36:21.319Z] round complete: 1 oracle failures, 0 explorer anomalies

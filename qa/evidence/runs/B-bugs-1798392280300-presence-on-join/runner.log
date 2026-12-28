@@ -1,0 +1,17 @@
+[2026-12-27T17:24:40.655Z] injected bug: presence-on-join
+[2026-12-27T17:24:40.660Z] running deterministic suite
+[2026-12-27T17:24:40.880Z] PASS O1-lifecycle
+[2026-12-27T17:24:42.378Z] PASS O2-presence
+[2026-12-27T17:24:46.952Z] PASS O3-freshness-live
+[2026-12-27T17:24:46.955Z] PASS O4-telemetry-flow
+[2026-12-27T17:24:47.197Z] PASS O5-annotations
+[2026-12-27T17:24:51.161Z] PASS O6-collab-delivery
+[2026-12-27T17:24:51.170Z] PASS O6-wire-sequence
+[2026-12-27T17:24:51.751Z] PASS O7-image-validation
+[2026-12-27T17:24:53.418Z] PASS O8-video-availability
+[2026-12-27T17:24:54.154Z] PASS O9-reconnect-recovery
+[2026-12-27T17:24:55.723Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:25:03.499Z] PASS O13-environment-self-report
+[2026-12-27T17:25:03.504Z] running exploratory agent
+[2026-12-27T17:25:07.237Z] exploratory agent ran 4 probes
+[2026-12-27T17:25:07.264Z] round complete: 0 oracle failures, 0 explorer anomalies

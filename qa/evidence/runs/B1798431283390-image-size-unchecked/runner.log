@@ -1,0 +1,22 @@
+[2026-12-28T04:25:29.446Z] injected bug: image-size-unchecked
+[2026-12-28T04:25:29.446Z] running deterministic suite
+[2026-12-28T04:25:29.553Z] PASS O1-lifecycle
+[2026-12-28T04:25:31.057Z] PASS O2-presence
+[2026-12-28T04:25:32.588Z] PASS O2b-join-presence
+[2026-12-28T04:25:37.107Z] PASS O3-freshness-live
+[2026-12-28T04:25:37.108Z] PASS O4-telemetry-flow
+[2026-12-28T04:25:37.238Z] PASS O5-annotations
+[2026-12-28T04:25:40.972Z] PASS O6-collab-delivery
+[2026-12-28T04:25:40.973Z] PASS O6-wire-sequence
+[2026-12-28T04:25:41.348Z] FAIL O7-image-validation
+[2026-12-28T04:25:43.419Z] PASS O8-video-availability
+[2026-12-28T04:25:43.941Z] PASS O9-reconnect-recovery
+[2026-12-28T04:25:45.336Z] PASS O10-cross-incident-isolation
+[2026-12-28T04:25:53.003Z] PASS O13-environment-self-report
+[2026-12-28T04:25:53.025Z] running browser suite
+[2026-12-28T04:25:54.394Z] PASS UI1-create-join
+[2026-12-28T04:26:10.794Z] PASS UI2-presence
+[2026-12-28T04:26:53.654Z] FAIL UI3-chat-cross-browser
+[2026-12-28T04:26:54.426Z] running exploratory agent
+[2026-12-28T04:26:58.000Z] exploratory agent ran 4 probes
+[2026-12-28T04:26:58.513Z] round complete: 2 oracle failures, 0 explorer anomalies

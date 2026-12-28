@@ -1,0 +1,358 @@
+{
+  "runId": "B1798428271649-combo-live-seq-regression+gap-loses-latest",
+  "mode": "combo",
+  "injectedBugs": [
+    "live-seq-regression",
+    "gap-loses-latest"
+  ],
+  "startedAt": "2026-12-28T03:39:27.886Z",
+  "durationMs": 77569,
+  "oracleResults": [
+    {
+      "id": "O1-lifecycle",
+      "status": "pass",
+      "expected": "create/join/leave/end succeed; after end reads and writes are 401 and no event is appended",
+      "actual": {
+        "created": 201,
+        "invite": 201,
+        "joined": 201,
+        "roster": [
+          "QA-Owner",
+          "QA-Guest",
+          "QA-Third"
+        ],
+        "leave": 200,
+        "end": 200,
+        "postEndRead": 401,
+        "postEndWrite": 401,
+        "eventsAfterEnd": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "O2-presence",
+      "status": "pass",
+      "expected": "a presence event arrives after the REST leave and excludes the leaver",
+      "actual": {
+        "presenceEventsBeforeLeave": 2,
+        "presenceEventsAfterLeave": 1,
+        "lastPresence": [
+          "f7b9ca09-1d14-455e-9441-672ebad64200"
+        ],
+        "expectedExcluded": "f7e0f7bb-d2b6-49eb-a331-a76c8e81b281"
+      },
+      "evidence": [
+        {
+          "incidentId": "0c5c556a-91d5-4c87-95cb-b89d683ffe87",
+          "participantIds": [
+            "f7b9ca09-1d14-455e-9441-672ebad64200"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O2b-join-presence",
+      "status": "pass",
+      "expected": "a presence event arrives after a join and includes the new participant",
+      "actual": {
+        "before": 1,
+        "after": 3,
+        "lastAfter": {
+          "incidentId": "db62fd4a-f7e5-4f43-a0a2-fbee8b5c35dd",
+          "participantIds": [
+            "a7d7170d-6907-43c8-b911-b327e8374499",
+            "765ed519-db04-4055-80f4-072d580db1bc",
+            "d04d4df2-5a1f-4bb1-9afe-f4b35d05c514"
+          ]
+        },
+        "joinerId": "d04d4df2-5a1f-4bb1-9afe-f4b35d05c514"
+      },
+      "evidence": []
+    },
+    {
+      "id": "O3-freshness-live",
+      "status": "pass",
+      "expected": "health reports simulator connected and the 1 Hz battery attribute keeps updating (Live)",
+      "actual": {
+        "health": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 38427
+        },
+        "batteryUpdates": 5,
+        "windowMs": 4500
+      },
+      "evidence": []
+    },
+    {
+      "id": "O4-telemetry-flow",
+      "status": "pass",
+      "expected": "both subscribed attributes produce >=3 updates in the window",
+      "actual": {
+        "positionUpdates": 10,
+        "batteryUpdates": 5
+      },
+      "evidence": []
+    },
+    {
+      "id": "O5-annotations",
+      "status": "pass",
+      "expected": "marker round-trips exactly; participant restricted→403; owner restricted→201",
+      "actual": {
+        "marker": 201,
+        "geometry": {
+          "submitted": {
+            "lon": -0.1276,
+            "lat": 51.5072,
+            "label": "QA marker"
+          },
+          "stored": {
+            "lon": -0.1276,
+            "lat": 51.5072,
+            "label": "QA marker"
+          }
+        },
+        "participantRestricted": 403,
+        "ownerRestricted": 201
+      },
+      "evidence": []
+    },
+    {
+      "id": "O6-collab-delivery",
+      "status": "pass",
+      "expected": "every sent event reaches every member socket exactly once within 2 s",
+      "actual": {
+        "sent": 6,
+        "missing": [],
+        "duplicates": [],
+        "late": [],
+        "received": {
+          "owner": 6,
+          "member": 6
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "O6-wire-sequence",
+      "status": "fail",
+      "expected": "wire sequences match stored history and strictly increase",
+      "actual": {
+        "wire": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "mismatches": [
+          {
+            "eventId": "02fd4e98-9f73-46a1-9ac9-75feb6a23fd3",
+            "wire": 3,
+            "stored": 4
+          },
+          {
+            "eventId": "0fb8e7b4-9b41-4bb6-914b-e7221751a747",
+            "wire": 4,
+            "stored": 5
+          },
+          {
+            "eventId": "978fe6e8-c1af-4e8c-8465-5e07207c0896",
+            "wire": 5,
+            "stored": 6
+          },
+          {
+            "eventId": "a0ed3275-e168-47f9-9b7c-577af5a18444",
+            "wire": 6,
+            "stored": 7
+          },
+          {
+            "eventId": "61197e08-56c8-4a7c-a563-d7775d31a7a2",
+            "wire": 7,
+            "stored": 8
+          },
+          {
+            "eventId": "63dc6f69-b97f-400c-9c09-cf058a8c4a9c",
+            "wire": 8,
+            "stored": 9
+          }
+        ],
+        "monotonic": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "O7-image-validation",
+      "status": "pass",
+      "expected": "oversized/bad-MIME/bad-shape/>4 images rejected 400; exactly 700 KB accepted",
+      "actual": {
+        "oversized": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "exactLimit": {
+          "status": 201
+        },
+        "badMime": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "notDataUrl": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "tooMany": {
+          "status": 400,
+          "error": "invalid_image"
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "O8-video-availability",
+      "status": "pass",
+      "expected": "control API, announced payload and WHEP endpoint agree the stream is live",
+      "actual": {
+        "controlEnabled": true,
+        "announce": {
+          "enabled": true,
+          "url": "http://localhost:8889/drone-1/whep"
+        },
+        "whepStatus": 204
+      },
+      "evidence": []
+    },
+    {
+      "id": "O9-reconnect-recovery",
+      "status": "fail",
+      "expected": "gap fetch returns exactly the missed events and the client feed equals server history",
+      "actual": {
+        "missed": [
+          "418a54be-0a2a-4c12-990b-fd3c1490c694",
+          "9b9c1419-180a-48b5-8590-9a94072df31f"
+        ],
+        "fetched": [
+          "418a54be-0a2a-4c12-990b-fd3c1490c694"
+        ],
+        "missing": [
+          "9b9c1419-180a-48b5-8590-9a94072df31f"
+        ],
+        "feedMatchesHistory": true,
+        "finalFeed": [
+          "4d92e465-37af-450a-8a6d-93e2ef18ee3c",
+          "418a54be-0a2a-4c12-990b-fd3c1490c694",
+          "9b9c1419-180a-48b5-8590-9a94072df31f"
+        ],
+        "history": [
+          "4d92e465-37af-450a-8a6d-93e2ef18ee3c",
+          "418a54be-0a2a-4c12-990b-fd3c1490c694",
+          "9b9c1419-180a-48b5-8590-9a94072df31f"
+        ]
+      },
+      "evidence": []
+    },
+    {
+      "id": "O10-cross-incident-isolation",
+      "status": "pass",
+      "expected": "incident B receives no incident A traffic and gets 403 on its reads/writes",
+      "actual": {
+        "foreignSocketEvents": 0,
+        "foreignRead": 403,
+        "foreignWrite": 403
+      },
+      "evidence": []
+    },
+    {
+      "id": "O13-environment-self-report",
+      "status": "pass",
+      "expected": "a broken environment is reported by /api/health and recovers when the fault clears",
+      "actual": {
+        "healthDuring": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 38435
+        },
+        "healthDuringFault": {
+          "status": "ok",
+          "simulator": "disconnected",
+          "video": "up",
+          "uptime": 38438
+        },
+        "healthAfter": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 38442
+        },
+        "telemetryStopped": true,
+        "reportedDuring": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "UI-suite",
+      "status": "fail",
+      "expected": "browser suite runs",
+      "actual": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Send' })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"submit\" class=\"btn btn-primary btn-small\">Send</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+      "evidence": []
+    }
+  ],
+  "oracleFailCount": 3,
+  "explorerProbes": [
+    {
+      "name": "anonymous-and-malformed-input",
+      "steps": [
+        "POST /api/incidents empty name → 400",
+        "POST /api/incidents bad credential → 400"
+      ],
+      "observed": "statuses 400, 400",
+      "matchesExpectation": true,
+      "anomaly": false,
+      "evidence": "{\"r1\":{\"error\":\"invalid_request\"},\"r2\":{\"error\":\"invalid_request\"}}"
+    },
+    {
+      "name": "system-surface-sanity",
+      "steps": [
+        "GET /api/health",
+        "GET /api/devices"
+      ],
+      "observed": "simulator=connected video=up devices=8",
+      "matchesExpectation": true,
+      "anomaly": false,
+      "evidence": "{\"health\":{\"status\":\"ok\",\"simulator\":\"connected\",\"video\":\"up\",\"uptime\":38493},\"devices\":8}"
+    },
+    {
+      "name": "telemetry-freshness-honest",
+      "steps": [
+        "subscribe battery for advertised drones",
+        "sample 3.5 s"
+      ],
+      "observed": "8 battery updates over advertised drones",
+      "matchesExpectation": true,
+      "anomaly": false,
+      "evidence": "{\"devices\":[\"drone-1\",\"drone-2\"],\"total\":8}"
+    },
+    {
+      "name": "idempotent-recreate",
+      "steps": [
+        "POST same requestId twice"
+      ],
+      "observed": "first=400 second=400",
+      "matchesExpectation": false,
+      "anomaly": false,
+      "evidence": "{}"
+    }
+  ],
+  "explorerAnomalies": 0,
+  "diagnoses": [],
+  "falsePositives": [],
+  "evidenceFiles": [
+    "result.json",
+    "runner.log",
+    "observations.json",
+    "screenshots/"
+  ]
+}

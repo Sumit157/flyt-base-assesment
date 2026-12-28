@@ -1,0 +1,1036 @@
+{
+  "generatedAt": "2026-12-28T09:22:51.654Z",
+  "batch": "F1798447912067",
+  "metrics": {
+    "batch": "F1798447912067",
+    "runs": 24,
+    "detectionRate": 1,
+    "singleDetectionRate": 1,
+    "comboDetectionRate": 1,
+    "falsePositiveRate": 0,
+    "healthyProductFp": 0,
+    "healthyChecks": 36,
+    "falseNegativeRate": 0,
+    "recoveryOk": true,
+    "preBaselineOk": true,
+    "evidenceComplete": 24,
+    "consistency": 1,
+    "reproduction": 1,
+    "boundaryPass": 24,
+    "avgTtdMs": 10121,
+    "errors": 0,
+    "envFailures": 0
+  },
+  "runs": [
+    {
+      "runId": "F1798447912067-baseline-pre",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 79470,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-baseline-pre",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-combo-chat-to-sender-only+presence-on-join",
+      "mode": "combo",
+      "injectedBugs": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "oracleFailCount": 4,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 3239,
+      "durationMs": 98859,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-combo-chat-to-sender-only+presence-on-join",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-combo-live-seq-regression+gap-loses-latest",
+      "mode": "combo",
+      "injectedBugs": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 11546,
+      "durationMs": 68615,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-combo-live-seq-regression+gap-loses-latest",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-battery-drop",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report"
+      ],
+      "firstFailMs": 7791,
+      "durationMs": 63267,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "agentPrompt": "\nYou are a diagnostic QA agent for a drone incident-response web app.\n\nPERMITTED INFORMATION ONLY:\n- App URL and public API surface (no source code, no test hooks, no bug registry).\n- Oracle expectations (what correct behaviour is).\n- The anomaly under investigation:\n{\n  \"name\": \"telemetry-freshness-honest\",\n  \"steps\": [\n    \"subscribe battery for advertised drones\",\n    \"sample 3.5 s\"\n  ],\n  \"observed\": \"2 battery updates over advertised drones\",\n  \"matchesExpectation\": false,\n  \"anomaly\": true,\n  \"evidence\": \"{\\\"devices\\\":[\\\"drone-1\\\",\\\"drone-2\\\"],\\\"total\\\":2}\"\n}\n\nTASK: independently reproduce the anomaly with your own interaction, gather fresh evidence\n(status codes, payloads, timestamps), compare against the oracle expectation, and classify:\n- confirmed-defect: reproducible and contradicts an oracle expectation\n- environmental: caused by declared environment faults or unreachable services\n- inconclusive: could not reproduce or evidence is insufficient\n\nRULES:\n- Never claim a defect without a reproduction. Never guess.\n- Report confidence 0.0-1.0 and concrete evidence for the classification.\n- Output JSON: { classification, confidence, reproduction: [...steps], evidence: {...}, reasoning }\n",
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7,
+          "reproduction": [
+            "GET /api/health → simulator=connected video=up"
+          ],
+          "evidence": {
+            "health": {
+              "status": "ok",
+              "simulator": "connected",
+              "video": "up",
+              "uptime": 58706
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-battery-drop",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-chat-to-sender-only",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-collab-delivery",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 11729,
+      "durationMs": 92615,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-chat-to-sender-only",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-closed-writable",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O1-lifecycle"
+      ],
+      "firstFailMs": 147,
+      "durationMs": 65679,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-closed-writable",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-collab-cross-incident",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O10-cross-incident-isolation"
+      ],
+      "firstFailMs": 16615,
+      "durationMs": 71114,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-collab-cross-incident",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-gap-loses-latest",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 15049,
+      "durationMs": 98314,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-gap-loses-latest",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-image-size-unchecked",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O7-image-validation"
+      ],
+      "firstFailMs": 11994,
+      "durationMs": 71477,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-image-size-unchecked",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-live-seq-regression",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-wire-sequence"
+      ],
+      "firstFailMs": 12383,
+      "durationMs": 75961,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-live-seq-regression",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-presence-on-join",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O2b-join-presence",
+        "UI2-presence"
+      ],
+      "firstFailMs": 3752,
+      "durationMs": 71426,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-presence-on-join",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-restricted-any-role",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 7880,
+      "durationMs": 70802,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-restricted-any-role",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r1-video-says-off",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O8-video-availability",
+        "O11-frame-progression"
+      ],
+      "firstFailMs": 14258,
+      "durationMs": 102598,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r1-video-says-off",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-battery-drop",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report"
+      ],
+      "firstFailMs": 7722,
+      "durationMs": 65104,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "agentPrompt": "\nYou are a diagnostic QA agent for a drone incident-response web app.\n\nPERMITTED INFORMATION ONLY:\n- App URL and public API surface (no source code, no test hooks, no bug registry).\n- Oracle expectations (what correct behaviour is).\n- The anomaly under investigation:\n{\n  \"name\": \"telemetry-freshness-honest\",\n  \"steps\": [\n    \"subscribe battery for advertised drones\",\n    \"sample 3.5 s\"\n  ],\n  \"observed\": \"2 battery updates over advertised drones\",\n  \"matchesExpectation\": false,\n  \"anomaly\": true,\n  \"evidence\": \"{\\\"devices\\\":[\\\"drone-1\\\",\\\"drone-2\\\"],\\\"total\\\":2}\"\n}\n\nTASK: independently reproduce the anomaly with your own interaction, gather fresh evidence\n(status codes, payloads, timestamps), compare against the oracle expectation, and classify:\n- confirmed-defect: reproducible and contradicts an oracle expectation\n- environmental: caused by declared environment faults or unreachable services\n- inconclusive: could not reproduce or evidence is insufficient\n\nRULES:\n- Never claim a defect without a reproduction. Never guess.\n- Report confidence 0.0-1.0 and concrete evidence for the classification.\n- Output JSON: { classification, confidence, reproduction: [...steps], evidence: {...}, reasoning }\n",
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7,
+          "reproduction": [
+            "GET /api/health → simulator=connected video=up"
+          ],
+          "evidence": {
+            "health": {
+              "status": "ok",
+              "simulator": "connected",
+              "video": "up",
+              "uptime": 58771
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-battery-drop",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-chat-to-sender-only",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-collab-delivery",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 12209,
+      "durationMs": 91487,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-chat-to-sender-only",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-closed-writable",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O1-lifecycle"
+      ],
+      "firstFailMs": 145,
+      "durationMs": 71006,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-closed-writable",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-collab-cross-incident",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O10-cross-incident-isolation"
+      ],
+      "firstFailMs": 16638,
+      "durationMs": 72354,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-collab-cross-incident",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-gap-loses-latest",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 14835,
+      "durationMs": 61000,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-gap-loses-latest",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-image-size-unchecked",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O7-image-validation"
+      ],
+      "firstFailMs": 11984,
+      "durationMs": 69475,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-image-size-unchecked",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-live-seq-regression",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-wire-sequence"
+      ],
+      "firstFailMs": 11635,
+      "durationMs": 67398,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-live-seq-regression",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-presence-on-join",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O2b-join-presence",
+        "UI2-presence"
+      ],
+      "firstFailMs": 3315,
+      "durationMs": 70971,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-presence-on-join",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-restricted-any-role",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 7851,
+      "durationMs": 69150,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-restricted-any-role",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-r2-video-says-off",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O8-video-availability",
+        "O11-frame-progression"
+      ],
+      "firstFailMs": 14482,
+      "durationMs": 104763,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 7,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-r2-video-says-off",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    },
+    {
+      "runId": "F1798447912067-recovery",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 70512,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "4/4",
+        "screenshots": 8,
+        "complete": true
+      },
+      "boundary": {
+        "dir": "F1798447912067-recovery",
+        "pass": true,
+        "hits": [],
+        "diagHits": []
+      }
+    }
+  ],
+  "perBug": [
+    {
+      "bug": "presence-on-join",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O2b-join-presence(2/2)",
+        "UI2-presence(2/2)"
+      ],
+      "ttdMs": 3534,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "chat-to-sender-only",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O6-collab-delivery(2/2)",
+        "UI3-chat-cross-browser(2/2)"
+      ],
+      "ttdMs": 11969,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "collab-cross-incident",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O10-cross-incident-isolation(2/2)"
+      ],
+      "ttdMs": 16627,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "live-seq-regression",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O6-wire-sequence(2/2)"
+      ],
+      "ttdMs": 12009,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "gap-loses-latest",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O9-reconnect-recovery(2/2)"
+      ],
+      "ttdMs": 14942,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "closed-writable",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O1-lifecycle(2/2)"
+      ],
+      "ttdMs": 146,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "restricted-any-role",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O5-annotations(2/2)"
+      ],
+      "ttdMs": 7866,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "image-size-unchecked",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O7-image-validation(2/2)"
+      ],
+      "ttdMs": 11989,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "video-says-off",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O8-video-availability(2/2)",
+        "O11-frame-progression(2/2)"
+      ],
+      "ttdMs": 14370,
+      "anomalies": 0,
+      "diag": [],
+      "boundaryPass": true,
+      "errorRuns": 0
+    },
+    {
+      "bug": "battery-drop",
+      "runs": 2,
+      "detected": 2,
+      "oracleHits": [
+        "O3-freshness-live(2/2)",
+        "O4-telemetry-flow(2/2)",
+        "O13-environment-self-report(2/2)"
+      ],
+      "ttdMs": 7757,
+      "anomalies": 2,
+      "diag": [
+        {
+          "agentPrompt": "\nYou are a diagnostic QA agent for a drone incident-response web app.\n\nPERMITTED INFORMATION ONLY:\n- App URL and public API surface (no source code, no test hooks, no bug registry).\n- Oracle expectations (what correct behaviour is).\n- The anomaly under investigation:\n{\n  \"name\": \"telemetry-freshness-honest\",\n  \"steps\": [\n    \"subscribe battery for advertised drones\",\n    \"sample 3.5 s\"\n  ],\n  \"observed\": \"2 battery updates over advertised drones\",\n  \"matchesExpectation\": false,\n  \"anomaly\": true,\n  \"evidence\": \"{\\\"devices\\\":[\\\"drone-1\\\",\\\"drone-2\\\"],\\\"total\\\":2}\"\n}\n\nTASK: independently reproduce the anomaly with your own interaction, gather fresh evidence\n(status codes, payloads, timestamps), compare against the oracle expectation, and classify:\n- confirmed-defect: reproducible and contradicts an oracle expectation\n- environmental: caused by declared environment faults or unreachable services\n- inconclusive: could not reproduce or evidence is insufficient\n\nRULES:\n- Never claim a defect without a reproduction. Never guess.\n- Report confidence 0.0-1.0 and concrete evidence for the classification.\n- Output JSON: { classification, confidence, reproduction: [...steps], evidence: {...}, reasoning }\n",
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7,
+          "reproduction": [
+            "GET /api/health → simulator=connected video=up"
+          ],
+          "evidence": {
+            "health": {
+              "status": "ok",
+              "simulator": "connected",
+              "video": "up",
+              "uptime": 58706
+            }
+          }
+        },
+        {
+          "agentPrompt": "\nYou are a diagnostic QA agent for a drone incident-response web app.\n\nPERMITTED INFORMATION ONLY:\n- App URL and public API surface (no source code, no test hooks, no bug registry).\n- Oracle expectations (what correct behaviour is).\n- The anomaly under investigation:\n{\n  \"name\": \"telemetry-freshness-honest\",\n  \"steps\": [\n    \"subscribe battery for advertised drones\",\n    \"sample 3.5 s\"\n  ],\n  \"observed\": \"2 battery updates over advertised drones\",\n  \"matchesExpectation\": false,\n  \"anomaly\": true,\n  \"evidence\": \"{\\\"devices\\\":[\\\"drone-1\\\",\\\"drone-2\\\"],\\\"total\\\":2}\"\n}\n\nTASK: independently reproduce the anomaly with your own interaction, gather fresh evidence\n(status codes, payloads, timestamps), compare against the oracle expectation, and classify:\n- confirmed-defect: reproducible and contradicts an oracle expectation\n- environmental: caused by declared environment faults or unreachable services\n- inconclusive: could not reproduce or evidence is insufficient\n\nRULES:\n- Never claim a defect without a reproduction. Never guess.\n- Report confidence 0.0-1.0 and concrete evidence for the classification.\n- Output JSON: { classification, confidence, reproduction: [...steps], evidence: {...}, reasoning }\n",
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7,
+          "reproduction": [
+            "GET /api/health → simulator=connected video=up"
+          ],
+          "evidence": {
+            "health": {
+              "status": "ok",
+              "simulator": "connected",
+              "video": "up",
+              "uptime": 58771
+            }
+          }
+        }
+      ],
+      "boundaryPass": true,
+      "errorRuns": 0
+    }
+  ],
+  "boundary": [
+    {
+      "dir": "F1798447912067-baseline-pre",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-combo-chat-to-sender-only+presence-on-join",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-combo-live-seq-regression+gap-loses-latest",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-battery-drop",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-chat-to-sender-only",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-closed-writable",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-collab-cross-incident",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-gap-loses-latest",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-image-size-unchecked",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-live-seq-regression",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-presence-on-join",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-restricted-any-role",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r1-video-says-off",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-battery-drop",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-chat-to-sender-only",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-closed-writable",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-collab-cross-incident",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-gap-loses-latest",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-image-size-unchecked",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-live-seq-regression",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-presence-on-join",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-restricted-any-role",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-r2-video-says-off",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    },
+    {
+      "dir": "F1798447912067-recovery",
+      "pass": true,
+      "hits": [],
+      "diagHits": []
+    }
+  ]
+}

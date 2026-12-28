@@ -1,0 +1,24 @@
+[2026-12-28T08:58:39.381Z] injected bug: collab-cross-incident
+[2026-12-28T08:58:39.382Z] running deterministic suite
+[2026-12-28T08:58:39.552Z] PASS O1-lifecycle
+[2026-12-28T08:58:41.014Z] PASS O2-presence
+[2026-12-28T08:58:42.594Z] PASS O2b-join-presence
+[2026-12-28T08:58:47.192Z] PASS O3-freshness-live
+[2026-12-28T08:58:47.193Z] PASS O4-telemetry-flow
+[2026-12-28T08:58:47.330Z] PASS O5-annotations
+[2026-12-28T08:58:51.210Z] PASS O6-collab-delivery
+[2026-12-28T08:58:51.212Z] PASS O6-wire-sequence
+[2026-12-28T08:58:51.730Z] PASS O7-image-validation
+[2026-12-28T08:58:53.856Z] PASS O8-video-availability
+[2026-12-28T08:58:54.538Z] PASS O9-reconnect-recovery
+[2026-12-28T08:58:55.990Z] FAIL O10-cross-incident-isolation
+[2026-12-28T08:59:03.722Z] PASS O13-environment-self-report
+[2026-12-28T08:59:03.725Z] running browser suite
+[2026-12-28T08:59:05.633Z] PASS UI1-create-join
+[2026-12-28T08:59:18.256Z] PASS UI2-presence
+[2026-12-28T08:59:24.428Z] PASS UI3-chat-cross-browser
+[2026-12-28T08:59:27.555Z] PASS O12-rendered-coordinates
+[2026-12-28T08:59:46.382Z] PASS O11-frame-progression
+[2026-12-28T08:59:46.908Z] running exploratory agent
+[2026-12-28T08:59:50.487Z] exploratory agent ran 4 probes
+[2026-12-28T08:59:50.498Z] round complete: 1 oracle failures, 0 explorer anomalies

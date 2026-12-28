@@ -1,0 +1,17 @@
+[2026-12-27T17:28:12.775Z] injected bug: video-says-off
+[2026-12-27T17:28:12.777Z] running deterministic suite
+[2026-12-27T17:28:12.932Z] PASS O1-lifecycle
+[2026-12-27T17:28:14.388Z] PASS O2-presence
+[2026-12-27T17:28:19.002Z] PASS O3-freshness-live
+[2026-12-27T17:28:19.003Z] PASS O4-telemetry-flow
+[2026-12-27T17:28:19.276Z] PASS O5-annotations
+[2026-12-27T17:28:23.173Z] PASS O6-collab-delivery
+[2026-12-27T17:28:23.175Z] PASS O6-wire-sequence
+[2026-12-27T17:28:24.046Z] PASS O7-image-validation
+[2026-12-27T17:28:25.732Z] PASS O8-video-availability
+[2026-12-27T17:28:26.409Z] PASS O9-reconnect-recovery
+[2026-12-27T17:28:27.921Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:28:35.750Z] PASS O13-environment-self-report
+[2026-12-27T17:28:35.754Z] running exploratory agent
+[2026-12-27T17:28:39.488Z] exploratory agent ran 4 probes
+[2026-12-27T17:28:39.518Z] round complete: 0 oracle failures, 0 explorer anomalies

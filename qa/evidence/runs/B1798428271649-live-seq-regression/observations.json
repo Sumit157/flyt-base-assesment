@@ -1,0 +1,349 @@
+{
+  "collectedAt": "2026-12-28T03:30:18.391Z",
+  "scenarios": [
+    {
+      "scenarioId": "O1-lifecycle",
+      "id": "O1-lifecycle",
+      "status": "pass",
+      "expected": "create/join/leave/end succeed; after end reads and writes are 401 and no event is appended",
+      "actual": {
+        "created": 201,
+        "invite": 201,
+        "joined": 201,
+        "roster": [
+          "QA-Owner",
+          "QA-Guest",
+          "QA-Third"
+        ],
+        "leave": 200,
+        "end": 200,
+        "postEndRead": 401,
+        "postEndWrite": 401,
+        "eventsAfterEnd": 0
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O2-presence",
+      "id": "O2-presence",
+      "status": "pass",
+      "expected": "a presence event arrives after the REST leave and excludes the leaver",
+      "actual": {
+        "presenceEventsBeforeLeave": 2,
+        "presenceEventsAfterLeave": 1,
+        "lastPresence": [
+          "73ef5151-6430-4088-8a44-d76cf52cba0c"
+        ],
+        "expectedExcluded": "55fe5e71-96ec-4b09-9260-cf4cc6693b06"
+      },
+      "evidence": [
+        {
+          "incidentId": "a53a891f-1c47-4577-b1f1-40a53b92c880",
+          "participantIds": [
+            "73ef5151-6430-4088-8a44-d76cf52cba0c"
+          ]
+        }
+      ]
+    },
+    {
+      "scenarioId": "O2b-join-presence",
+      "id": "O2b-join-presence",
+      "status": "pass",
+      "expected": "a presence event arrives after a join and includes the new participant",
+      "actual": {
+        "before": 1,
+        "after": 3,
+        "lastAfter": {
+          "incidentId": "38d8b0e5-9a1e-40de-b2b7-3fd17e18db35",
+          "participantIds": [
+            "aaa8a6a8-766f-436f-a9a2-d62a5a14923b",
+            "5fe51384-3f33-45e0-918b-abed507061a8",
+            "03f51102-d006-49dd-9ca7-ada1d3e6a1a0"
+          ]
+        },
+        "joinerId": "03f51102-d006-49dd-9ca7-ada1d3e6a1a0"
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O3-freshness-live",
+      "id": "O3-freshness-live",
+      "status": "pass",
+      "expected": "health reports simulator connected and the 1 Hz battery attribute keeps updating (Live)",
+      "actual": {
+        "health": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 37838
+        },
+        "batteryUpdates": 5,
+        "windowMs": 4500
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O4-telemetry-flow",
+      "id": "O4-telemetry-flow",
+      "status": "pass",
+      "expected": "both subscribed attributes produce >=3 updates in the window",
+      "actual": {
+        "positionUpdates": 10,
+        "batteryUpdates": 5
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O5-annotations",
+      "id": "O5-annotations",
+      "status": "pass",
+      "expected": "marker round-trips exactly; participant restricted→403; owner restricted→201",
+      "actual": {
+        "marker": 201,
+        "geometry": {
+          "submitted": {
+            "lon": -0.1276,
+            "lat": 51.5072,
+            "label": "QA marker"
+          },
+          "stored": {
+            "lon": -0.1276,
+            "lat": 51.5072,
+            "label": "QA marker"
+          }
+        },
+        "participantRestricted": 403,
+        "ownerRestricted": 201
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O6-collab-delivery",
+      "id": "O6-collab-delivery",
+      "status": "pass",
+      "expected": "every sent event reaches every member socket exactly once within 2 s",
+      "actual": {
+        "sent": 6,
+        "missing": [],
+        "duplicates": [],
+        "late": [],
+        "received": {
+          "owner": 6,
+          "member": 6
+        }
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O6-wire-sequence",
+      "id": "O6-wire-sequence",
+      "status": "fail",
+      "expected": "wire sequences match stored history and strictly increase",
+      "actual": {
+        "wire": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "mismatches": [
+          {
+            "eventId": "68c8de08-dac1-4793-baa2-5398f039cfb2",
+            "wire": 3,
+            "stored": 4
+          },
+          {
+            "eventId": "35e155d5-0a92-4f41-9062-eec50859e907",
+            "wire": 4,
+            "stored": 5
+          },
+          {
+            "eventId": "2d46b44b-2ccf-411f-84b5-82eb0189a316",
+            "wire": 5,
+            "stored": 6
+          },
+          {
+            "eventId": "27aad965-de7b-4e35-a57c-ba12e80e3260",
+            "wire": 6,
+            "stored": 7
+          },
+          {
+            "eventId": "c16fdfd8-361c-468f-9f13-f5c0920fdba4",
+            "wire": 7,
+            "stored": 8
+          },
+          {
+            "eventId": "dc2f1348-1184-4264-a0ce-4eac842b6de6",
+            "wire": 8,
+            "stored": 9
+          }
+        ],
+        "monotonic": true
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O7-image-validation",
+      "id": "O7-image-validation",
+      "status": "pass",
+      "expected": "oversized/bad-MIME/bad-shape/>4 images rejected 400; exactly 700 KB accepted",
+      "actual": {
+        "oversized": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "exactLimit": {
+          "status": 201
+        },
+        "badMime": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "notDataUrl": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "tooMany": {
+          "status": 400,
+          "error": "invalid_image"
+        }
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O8-video-availability",
+      "id": "O8-video-availability",
+      "status": "pass",
+      "expected": "control API, announced payload and WHEP endpoint agree the stream is live",
+      "actual": {
+        "controlEnabled": true,
+        "announce": {
+          "enabled": true,
+          "url": "http://localhost:8889/drone-1/whep"
+        },
+        "whepStatus": 204
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O9-reconnect-recovery",
+      "id": "O9-reconnect-recovery",
+      "status": "pass",
+      "expected": "gap fetch returns exactly the missed events and the client feed equals server history",
+      "actual": {
+        "missed": [
+          "ca8d8e08-335c-4562-a299-00b186ffc09d",
+          "9fd878f4-4b5f-4d51-b539-c1f44eb374e7"
+        ],
+        "fetched": [
+          "ca8d8e08-335c-4562-a299-00b186ffc09d",
+          "9fd878f4-4b5f-4d51-b539-c1f44eb374e7"
+        ],
+        "missing": [],
+        "feedMatchesHistory": true,
+        "finalFeed": [
+          "390e1e87-f9cb-4393-9915-02c7845c7739",
+          "ca8d8e08-335c-4562-a299-00b186ffc09d",
+          "9fd878f4-4b5f-4d51-b539-c1f44eb374e7"
+        ],
+        "history": [
+          "390e1e87-f9cb-4393-9915-02c7845c7739",
+          "ca8d8e08-335c-4562-a299-00b186ffc09d",
+          "9fd878f4-4b5f-4d51-b539-c1f44eb374e7"
+        ]
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O10-cross-incident-isolation",
+      "id": "O10-cross-incident-isolation",
+      "status": "pass",
+      "expected": "incident B receives no incident A traffic and gets 403 on its reads/writes",
+      "actual": {
+        "foreignSocketEvents": 0,
+        "foreignRead": 403,
+        "foreignWrite": 403
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "O13-environment-self-report",
+      "id": "O13-environment-self-report",
+      "status": "pass",
+      "expected": "a broken environment is reported by /api/health and recovers when the fault clears",
+      "actual": {
+        "healthDuring": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 37846
+        },
+        "healthDuringFault": {
+          "status": "ok",
+          "simulator": "disconnected",
+          "video": "up",
+          "uptime": 37850
+        },
+        "healthAfter": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 37854
+        },
+        "telemetryStopped": true,
+        "reportedDuring": true
+      },
+      "evidence": []
+    },
+    {
+      "scenarioId": "UI1-create-join",
+      "id": "UI1-create-join",
+      "status": "pass",
+      "expected": "owner creates + invites from UI, guest joins from link, both rosters list 2 participants",
+      "actual": {
+        "createdViaUi": true,
+        "inviteUrl": "http://localhost:4010/join/-OY7skhmiRQG-CFSFinHzwUygxEjklKP",
+        "rosterA": 7,
+        "rosterB": 6
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/01-owner-incident.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/02-owner-invite.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/03-guest-joined.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/04-owner-roster.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/05-owner-chat.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/06-guest-chat.png"
+      ]
+    },
+    {
+      "scenarioId": "UI2-presence",
+      "id": "UI2-presence",
+      "status": "pass",
+      "expected": "the joining guest shows an online presence dot in the roster",
+      "actual": {
+        "onlineB": 2
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/04-owner-roster.png"
+      ]
+    },
+    {
+      "scenarioId": "UI3-chat-cross-browser",
+      "id": "UI3-chat-cross-browser",
+      "status": "pass",
+      "expected": "a message typed in the guest browser appears in both browsers",
+      "actual": {
+        "seenByGuest": true,
+        "seenByOwner": true,
+        "marker": "ui-chat-1798428608519"
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/05-owner-chat.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\B1798428271649-live-seq-regression/screenshots/06-guest-chat.png"
+      ]
+    }
+  ],
+  "probes": []
+}

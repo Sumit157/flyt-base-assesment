@@ -1,0 +1,17 @@
+[2026-12-27T17:27:45.719Z] injected bug: image-size-unchecked
+[2026-12-27T17:27:45.723Z] running deterministic suite
+[2026-12-27T17:27:45.978Z] PASS O1-lifecycle
+[2026-12-27T17:27:47.434Z] PASS O2-presence
+[2026-12-27T17:27:52.080Z] PASS O3-freshness-live
+[2026-12-27T17:27:52.082Z] PASS O4-telemetry-flow
+[2026-12-27T17:27:52.393Z] PASS O5-annotations
+[2026-12-27T17:27:56.338Z] PASS O6-collab-delivery
+[2026-12-27T17:27:56.341Z] PASS O6-wire-sequence
+[2026-12-27T17:27:57.318Z] FAIL O7-image-validation
+[2026-12-27T17:27:59.040Z] PASS O8-video-availability
+[2026-12-27T17:27:59.766Z] PASS O9-reconnect-recovery
+[2026-12-27T17:28:01.201Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:28:08.976Z] PASS O13-environment-self-report
+[2026-12-27T17:28:08.980Z] running exploratory agent
+[2026-12-27T17:28:12.714Z] exploratory agent ran 4 probes
+[2026-12-27T17:28:12.759Z] round complete: 1 oracle failures, 0 explorer anomalies

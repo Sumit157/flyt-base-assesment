@@ -1,0 +1,26 @@
+[2026-12-28T03:36:15.731Z] injected bug: battery-drop
+[2026-12-28T03:36:15.731Z] running deterministic suite
+[2026-12-28T03:36:15.855Z] PASS O1-lifecycle
+[2026-12-28T03:36:17.252Z] PASS O2-presence
+[2026-12-28T03:36:18.757Z] PASS O2b-join-presence
+[2026-12-28T03:36:23.282Z] FAIL O3-freshness-live
+[2026-12-28T03:36:23.284Z] FAIL O4-telemetry-flow
+[2026-12-28T03:36:23.356Z] PASS O5-annotations
+[2026-12-28T03:36:26.997Z] PASS O6-collab-delivery
+[2026-12-28T03:36:26.998Z] PASS O6-wire-sequence
+[2026-12-28T03:36:27.210Z] PASS O7-image-validation
+[2026-12-28T03:36:29.286Z] PASS O8-video-availability
+[2026-12-28T03:36:29.789Z] PASS O9-reconnect-recovery
+[2026-12-28T03:36:31.099Z] PASS O10-cross-incident-isolation
+[2026-12-28T03:36:38.752Z] FAIL O13-environment-self-report
+[2026-12-28T03:36:38.753Z] running browser suite
+[2026-12-28T03:37:31.194Z] PASS UI1-create-join
+[2026-12-28T03:37:31.196Z] PASS UI2-presence
+[2026-12-28T03:38:02.332Z] browser suite error: locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByPlaceholder('Message the incident…')[22m
+
+[2026-12-28T03:38:02.333Z] running exploratory agent
+[2026-12-28T03:38:05.920Z] exploratory agent ran 4 probes
+[2026-12-28T03:38:05.982Z] diagnostic agent: telemetry-freshness-honest → confirmed-defect (0.7)
+[2026-12-28T03:38:05.992Z] round complete: 4 oracle failures, 1 explorer anomalies

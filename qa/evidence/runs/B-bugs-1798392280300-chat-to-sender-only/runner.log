@@ -1,0 +1,17 @@
+[2026-12-27T17:25:07.285Z] injected bug: chat-to-sender-only
+[2026-12-27T17:25:07.290Z] running deterministic suite
+[2026-12-27T17:25:07.494Z] PASS O1-lifecycle
+[2026-12-27T17:25:08.928Z] PASS O2-presence
+[2026-12-27T17:25:13.507Z] PASS O3-freshness-live
+[2026-12-27T17:25:13.510Z] PASS O4-telemetry-flow
+[2026-12-27T17:25:13.749Z] PASS O5-annotations
+[2026-12-27T17:25:17.708Z] FAIL O6-collab-delivery
+[2026-12-27T17:25:17.710Z] PASS O6-wire-sequence
+[2026-12-27T17:25:18.367Z] PASS O7-image-validation
+[2026-12-27T17:25:20.078Z] PASS O8-video-availability
+[2026-12-27T17:25:20.825Z] PASS O9-reconnect-recovery
+[2026-12-27T17:25:22.361Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:25:30.146Z] PASS O13-environment-self-report
+[2026-12-27T17:25:30.150Z] running exploratory agent
+[2026-12-27T17:25:33.847Z] exploratory agent ran 4 probes
+[2026-12-27T17:25:33.875Z] round complete: 1 oracle failures, 0 explorer anomalies

@@ -1,0 +1,22 @@
+[2026-12-28T04:18:43.436Z] injected bug: live-seq-regression
+[2026-12-28T04:18:43.436Z] running deterministic suite
+[2026-12-28T04:18:43.551Z] PASS O1-lifecycle
+[2026-12-28T04:18:44.937Z] PASS O2-presence
+[2026-12-28T04:18:46.597Z] PASS O2b-join-presence
+[2026-12-28T04:18:51.116Z] PASS O3-freshness-live
+[2026-12-28T04:18:51.117Z] PASS O4-telemetry-flow
+[2026-12-28T04:18:51.289Z] PASS O5-annotations
+[2026-12-28T04:18:55.061Z] PASS O6-collab-delivery
+[2026-12-28T04:18:55.062Z] FAIL O6-wire-sequence
+[2026-12-28T04:18:55.407Z] PASS O7-image-validation
+[2026-12-28T04:18:57.483Z] PASS O8-video-availability
+[2026-12-28T04:18:58.004Z] PASS O9-reconnect-recovery
+[2026-12-28T04:18:59.377Z] PASS O10-cross-incident-isolation
+[2026-12-28T04:19:07.059Z] PASS O13-environment-self-report
+[2026-12-28T04:19:07.312Z] running browser suite
+[2026-12-28T04:19:08.837Z] PASS UI1-create-join
+[2026-12-28T04:19:23.650Z] PASS UI2-presence
+[2026-12-28T04:20:12.212Z] FAIL UI3-chat-cross-browser
+[2026-12-28T04:20:13.026Z] running exploratory agent
+[2026-12-28T04:20:16.640Z] exploratory agent ran 4 probes
+[2026-12-28T04:20:16.670Z] round complete: 2 oracle failures, 0 explorer anomalies

@@ -1,0 +1,34 @@
+[2026-12-28T03:30:18.405Z] injected bug: gap-loses-latest
+[2026-12-28T03:30:18.406Z] running deterministic suite
+[2026-12-28T03:30:18.476Z] PASS O1-lifecycle
+[2026-12-28T03:30:19.843Z] PASS O2-presence
+[2026-12-28T03:30:21.437Z] PASS O2b-join-presence
+[2026-12-28T03:30:25.992Z] PASS O3-freshness-live
+[2026-12-28T03:30:25.993Z] PASS O4-telemetry-flow
+[2026-12-28T03:30:26.054Z] PASS O5-annotations
+[2026-12-28T03:30:29.725Z] PASS O6-collab-delivery
+[2026-12-28T03:30:29.726Z] PASS O6-wire-sequence
+[2026-12-28T03:30:29.936Z] PASS O7-image-validation
+[2026-12-28T03:30:32.014Z] PASS O8-video-availability
+[2026-12-28T03:30:32.555Z] FAIL O9-reconnect-recovery
+[2026-12-28T03:30:33.927Z] PASS O10-cross-incident-isolation
+[2026-12-28T03:30:41.583Z] PASS O13-environment-self-report
+[2026-12-28T03:30:41.585Z] running browser suite
+[2026-12-28T03:30:48.492Z] PASS UI1-create-join
+[2026-12-28T03:30:48.492Z] PASS UI2-presence
+[2026-12-28T03:31:22.708Z] browser suite error: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Send' })[22m
+[2m    - locator resolved to <button type="submit" class="btn btn-primary btn-small">Send</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+[2m    - click action done[22m
+[2m    - waiting for scheduled navigations to finish[22m
+
+[2026-12-28T03:31:22.709Z] running exploratory agent
+[2026-12-28T03:31:26.297Z] exploratory agent ran 4 probes
+[2026-12-28T03:31:26.306Z] round complete: 2 oracle failures, 0 explorer anomalies

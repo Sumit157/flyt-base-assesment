@@ -1,0 +1,95 @@
+[2026-12-27T17:03:29.591Z] baseline: all toggles OFF
+[2026-12-27T17:03:29.594Z] running deterministic suite
+[2026-12-27T17:03:29.690Z] FAIL O1-lifecycle
+[2026-12-27T17:03:45.715Z] baseline: all toggles OFF
+[2026-12-27T17:03:45.718Z] running deterministic suite
+[2026-12-27T17:03:45.813Z] FAIL O1-lifecycle
+[2026-12-27T17:03:47.152Z] FAIL O2-presence
+[2026-12-27T17:03:51.194Z] PASS O3-freshness-live
+[2026-12-27T17:03:51.195Z] FAIL O4-telemetry-flow
+[2026-12-27T17:03:51.275Z] FAIL O5-annotations
+[2026-12-27T17:03:54.258Z] FAIL O6-collab-delivery
+[2026-12-27T17:03:54.259Z] FAIL O6-wire-sequence
+[2026-12-27T17:03:54.487Z] FAIL O7-image-validation
+[2026-12-27T17:03:54.495Z] FAIL O8-video-availability
+[2026-12-27T17:06:12.908Z] baseline: all toggles OFF
+[2026-12-27T17:06:12.912Z] running deterministic suite
+[2026-12-27T17:06:13.052Z] FAIL O1-lifecycle
+[2026-12-27T17:06:14.472Z] FAIL O2-presence
+[2026-12-27T17:06:19.016Z] PASS O3-freshness-live
+[2026-12-27T17:06:19.017Z] FAIL O4-telemetry-flow
+[2026-12-27T17:06:19.078Z] FAIL O5-annotations
+[2026-12-27T17:06:22.717Z] FAIL O6-collab-delivery
+[2026-12-27T17:06:22.717Z] FAIL O6-wire-sequence
+[2026-12-27T17:06:22.987Z] PASS O7-image-validation
+[2026-12-27T17:09:08.514Z] baseline: all toggles OFF
+[2026-12-27T17:09:08.517Z] running deterministic suite
+[2026-12-27T17:09:08.655Z] PASS O1-lifecycle
+[2026-12-27T17:09:10.148Z] FAIL O2-presence
+[2026-12-27T17:09:14.679Z] PASS O3-freshness-live
+[2026-12-27T17:09:14.680Z] PASS O4-telemetry-flow
+[2026-12-27T17:09:14.749Z] FAIL O5-annotations
+[2026-12-27T17:09:18.395Z] FAIL O6-collab-delivery
+[2026-12-27T17:09:18.397Z] PASS O6-wire-sequence
+[2026-12-27T17:09:18.724Z] PASS O7-image-validation
+[2026-12-27T17:09:23.756Z] FAIL O8-video-availability
+[2026-12-27T17:09:24.268Z] PASS O9-reconnect-recovery
+[2026-12-27T17:09:25.665Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:09:31.395Z] FAIL O13-environment-self-report
+[2026-12-27T17:09:31.398Z] running exploratory agent
+[2026-12-27T17:09:34.969Z] exploratory agent ran 4 probes
+[2026-12-27T17:09:34.974Z] round complete: 5 oracle failures, 0 explorer anomalies
+[2026-12-27T17:18:27.079Z] baseline: all toggles OFF
+[2026-12-27T17:18:27.082Z] running deterministic suite
+[2026-12-27T17:18:27.193Z] PASS O1-lifecycle
+[2026-12-27T17:18:28.584Z] FAIL O2-presence
+[2026-12-27T17:18:33.125Z] PASS O3-freshness-live
+[2026-12-27T17:18:33.126Z] PASS O4-telemetry-flow
+[2026-12-27T17:18:33.186Z] PASS O5-annotations
+[2026-12-27T17:18:36.890Z] FAIL O6-collab-delivery
+[2026-12-27T17:18:36.891Z] PASS O6-wire-sequence
+[2026-12-27T17:18:37.064Z] PASS O7-image-validation
+[2026-12-27T17:18:42.098Z] FAIL O8-video-availability
+[2026-12-27T17:18:42.650Z] PASS O9-reconnect-recovery
+[2026-12-27T17:18:44.078Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:18:51.763Z] PASS O13-environment-self-report
+[2026-12-27T17:18:51.765Z] running exploratory agent
+[2026-12-27T17:18:55.338Z] exploratory agent ran 4 probes
+[2026-12-27T17:18:55.344Z] round complete: 3 oracle failures, 0 explorer anomalies
+[2026-12-27T17:20:28.780Z] baseline: all toggles OFF
+[2026-12-27T17:20:28.783Z] running deterministic suite
+[2026-12-27T17:20:28.922Z] PASS O1-lifecycle
+[2026-12-27T17:20:47.512Z] baseline: all toggles OFF
+[2026-12-27T17:20:47.515Z] running deterministic suite
+[2026-12-27T17:20:47.646Z] PASS O1-lifecycle
+[2026-12-27T17:20:49.127Z] PASS O2-presence
+[2026-12-27T17:20:53.662Z] PASS O3-freshness-live
+[2026-12-27T17:20:53.662Z] PASS O4-telemetry-flow
+[2026-12-27T17:20:53.742Z] PASS O5-annotations
+[2026-12-27T17:20:57.395Z] FAIL O6-collab-delivery
+[2026-12-27T17:20:57.396Z] PASS O6-wire-sequence
+[2026-12-27T17:20:57.609Z] PASS O7-image-validation
+[2026-12-27T17:21:04.164Z] FAIL O8-video-availability
+[2026-12-27T17:21:04.760Z] PASS O9-reconnect-recovery
+[2026-12-27T17:21:06.170Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:21:13.836Z] PASS O13-environment-self-report
+[2026-12-27T17:21:13.837Z] running exploratory agent
+[2026-12-27T17:21:17.406Z] exploratory agent ran 4 probes
+[2026-12-27T17:21:17.409Z] round complete: 2 oracle failures, 0 explorer anomalies
+[2026-12-27T17:23:43.202Z] baseline: all toggles OFF
+[2026-12-27T17:23:43.208Z] running deterministic suite
+[2026-12-27T17:23:43.406Z] PASS O1-lifecycle
+[2026-12-27T17:23:44.881Z] PASS O2-presence
+[2026-12-27T17:23:49.450Z] PASS O3-freshness-live
+[2026-12-27T17:23:49.452Z] PASS O4-telemetry-flow
+[2026-12-27T17:23:49.684Z] PASS O5-annotations
+[2026-12-27T17:23:53.711Z] PASS O6-collab-delivery
+[2026-12-27T17:23:53.713Z] PASS O6-wire-sequence
+[2026-12-27T17:23:54.251Z] PASS O7-image-validation
+[2026-12-27T17:23:55.877Z] PASS O8-video-availability
+[2026-12-27T17:23:56.630Z] PASS O9-reconnect-recovery
+[2026-12-27T17:23:58.155Z] PASS O10-cross-incident-isolation
+[2026-12-27T17:24:05.904Z] PASS O13-environment-self-report
+[2026-12-27T17:24:05.909Z] running exploratory agent
+[2026-12-27T17:24:09.595Z] exploratory agent ran 4 probes
+[2026-12-27T17:24:09.607Z] round complete: 0 oracle failures, 0 explorer anomalies

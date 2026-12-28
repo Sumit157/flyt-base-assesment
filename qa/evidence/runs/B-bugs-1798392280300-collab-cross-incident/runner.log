@@ -1,0 +1,17 @@
+[2026-12-27T17:25:33.901Z] injected bug: collab-cross-incident
+[2026-12-27T17:25:33.904Z] running deterministic suite
+[2026-12-27T17:25:34.221Z] PASS O1-lifecycle
+[2026-12-27T17:25:35.777Z] PASS O2-presence
+[2026-12-27T17:25:40.345Z] PASS O3-freshness-live
+[2026-12-27T17:25:40.347Z] PASS O4-telemetry-flow
+[2026-12-27T17:25:40.581Z] PASS O5-annotations
+[2026-12-27T17:25:44.556Z] PASS O6-collab-delivery
+[2026-12-27T17:25:44.558Z] PASS O6-wire-sequence
+[2026-12-27T17:25:45.166Z] PASS O7-image-validation
+[2026-12-27T17:25:46.792Z] PASS O8-video-availability
+[2026-12-27T17:25:47.590Z] PASS O9-reconnect-recovery
+[2026-12-27T17:25:49.134Z] FAIL O10-cross-incident-isolation
+[2026-12-27T17:25:56.877Z] PASS O13-environment-self-report
+[2026-12-27T17:25:56.900Z] running exploratory agent
+[2026-12-27T17:26:00.601Z] exploratory agent ran 4 probes
+[2026-12-27T17:26:00.624Z] round complete: 1 oracle failures, 0 explorer anomalies

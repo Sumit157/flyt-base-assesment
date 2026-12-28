@@ -1,0 +1,390 @@
+{
+  "runId": "demo-presence",
+  "mode": "single",
+  "injectedBugs": [
+    "presence-on-join"
+  ],
+  "startedAt": "2026-12-28T09:46:15.487Z",
+  "durationMs": 84025,
+  "oracleResults": [
+    {
+      "id": "O1-lifecycle",
+      "status": "pass",
+      "expected": "create/join/leave/end succeed; after end reads and writes are 401 and no event is appended",
+      "actual": {
+        "created": 201,
+        "invite": 201,
+        "joined": 201,
+        "roster": [
+          "QA-Owner",
+          "QA-Guest",
+          "QA-Third"
+        ],
+        "leave": 200,
+        "end": 200,
+        "postEndRead": 401,
+        "postEndWrite": 401,
+        "eventsAfterEnd": 0
+      },
+      "evidence": []
+    },
+    {
+      "id": "O2-presence",
+      "status": "pass",
+      "expected": "a presence event arrives after the REST leave and excludes the leaver",
+      "actual": {
+        "presenceEventsBeforeLeave": 0,
+        "presenceEventsAfterLeave": 1,
+        "lastPresence": [
+          "f0eb8e49-e4ab-4aea-a29a-6db8ec1aea7d"
+        ],
+        "expectedExcluded": "82ba4a97-1f4f-456e-a0d6-84edbec6fe0f"
+      },
+      "evidence": [
+        {
+          "incidentId": "0f9735ad-4161-486e-a94a-0477e18c75b9",
+          "participantIds": [
+            "f0eb8e49-e4ab-4aea-a29a-6db8ec1aea7d"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O2b-join-presence",
+      "status": "fail",
+      "expected": "a presence event arrives after a join and includes the new participant",
+      "actual": {
+        "before": 0,
+        "after": 1,
+        "lastAfter": {
+          "incidentId": "ca576249-7c26-445d-a83e-b106a6daca03",
+          "participantIds": [
+            "a8809df9-e26e-4768-8351-edf20066c9e1",
+            "e583f3cd-154d-4ceb-ba49-7eae2fc63c59"
+          ]
+        },
+        "joinerId": "796099ca-4591-429c-af20-609b961e5e06"
+      },
+      "evidence": []
+    },
+    {
+      "id": "O3-freshness-live",
+      "status": "pass",
+      "expected": "health reports simulator connected and the 1 Hz battery attribute keeps updating (Live)",
+      "actual": {
+        "health": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 60434
+        },
+        "batteryUpdates": 6,
+        "windowMs": 4500
+      },
+      "evidence": []
+    },
+    {
+      "id": "O4-telemetry-flow",
+      "status": "pass",
+      "expected": "both subscribed attributes produce >=3 updates in the window",
+      "actual": {
+        "positionUpdates": 10,
+        "batteryUpdates": 6
+      },
+      "evidence": []
+    },
+    {
+      "id": "O5-annotations",
+      "status": "pass",
+      "expected": "marker round-trips exactly; participant restricted→403; owner restricted→201",
+      "actual": {
+        "marker": 201,
+        "geometry": {
+          "submitted": {
+            "lon": -0.1276,
+            "lat": 51.5072,
+            "label": "QA marker"
+          },
+          "stored": {
+            "lon": -0.1276,
+            "lat": 51.5072,
+            "label": "QA marker"
+          }
+        },
+        "participantRestricted": 403,
+        "ownerRestricted": 201
+      },
+      "evidence": []
+    },
+    {
+      "id": "O6-collab-delivery",
+      "status": "pass",
+      "expected": "every sent event reaches every member socket exactly once within 2 s",
+      "actual": {
+        "sent": 6,
+        "missing": [],
+        "duplicates": [],
+        "late": [],
+        "received": {
+          "owner": 6,
+          "member": 6
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "O6-wire-sequence",
+      "status": "pass",
+      "expected": "wire sequences match stored history and strictly increase",
+      "actual": {
+        "wire": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "mismatches": [],
+        "monotonic": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "O7-image-validation",
+      "status": "pass",
+      "expected": "oversized/bad-MIME/bad-shape/>4 images rejected 400; exactly 700 KB accepted",
+      "actual": {
+        "oversized": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "exactLimit": {
+          "status": 201
+        },
+        "badMime": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "notDataUrl": {
+          "status": 400,
+          "error": "invalid_image"
+        },
+        "tooMany": {
+          "status": 400,
+          "error": "invalid_image"
+        }
+      },
+      "evidence": []
+    },
+    {
+      "id": "O8-video-availability",
+      "status": "pass",
+      "expected": "control API, announced payload and WHEP endpoint agree the stream is live",
+      "actual": {
+        "controlEnabled": true,
+        "announce": {
+          "enabled": true,
+          "url": "http://localhost:8889/drone-1/whep"
+        },
+        "whepStatus": 204
+      },
+      "evidence": []
+    },
+    {
+      "id": "O9-reconnect-recovery",
+      "status": "pass",
+      "expected": "gap fetch returns exactly the missed events and the client feed equals server history",
+      "actual": {
+        "missed": [
+          "64bebc0e-1a8f-47f2-8ef3-cc6eefe78f80",
+          "9dbd8943-a1ad-4ff3-bd68-82ac3f7bc7ee"
+        ],
+        "fetched": [
+          "64bebc0e-1a8f-47f2-8ef3-cc6eefe78f80",
+          "9dbd8943-a1ad-4ff3-bd68-82ac3f7bc7ee"
+        ],
+        "missing": [],
+        "feedMatchesHistory": true,
+        "finalFeed": [
+          "cfb1f854-c837-475d-946c-50ace2fddddc",
+          "64bebc0e-1a8f-47f2-8ef3-cc6eefe78f80",
+          "9dbd8943-a1ad-4ff3-bd68-82ac3f7bc7ee"
+        ],
+        "history": [
+          "cfb1f854-c837-475d-946c-50ace2fddddc",
+          "64bebc0e-1a8f-47f2-8ef3-cc6eefe78f80",
+          "9dbd8943-a1ad-4ff3-bd68-82ac3f7bc7ee"
+        ]
+      },
+      "evidence": []
+    },
+    {
+      "id": "O10-cross-incident-isolation",
+      "status": "pass",
+      "expected": "incident B receives no incident A traffic and gets 403 on its reads/writes",
+      "actual": {
+        "foreignSocketEvents": 0,
+        "foreignRead": 403,
+        "foreignWrite": 403
+      },
+      "evidence": []
+    },
+    {
+      "id": "O13-environment-self-report",
+      "status": "pass",
+      "expected": "a broken environment is reported by /api/health and recovers when the fault clears",
+      "actual": {
+        "healthDuring": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 60443
+        },
+        "healthDuringFault": {
+          "status": "ok",
+          "simulator": "disconnected",
+          "video": "up",
+          "uptime": 60447
+        },
+        "healthAfter": {
+          "status": "ok",
+          "simulator": "connected",
+          "video": "up",
+          "uptime": 60451
+        },
+        "telemetryStopped": true,
+        "reportedDuring": true
+      },
+      "evidence": []
+    },
+    {
+      "id": "UI1-create-join",
+      "status": "pass",
+      "expected": "owner creates an incident and generates an invite link from the UI",
+      "actual": {
+        "inviteUrl": "http://localhost:4010/join/q5HgN1bErg3UCm7yzXnA0QL6SIiy8a8e"
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/01-owner-incident.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/02-owner-invite.png"
+      ]
+    },
+    {
+      "id": "UI2-presence",
+      "status": "fail",
+      "expected": "both rosters list 2 participants and the guest shows an online presence dot",
+      "actual": {
+        "rosterA": 2,
+        "rosterB": 2,
+        "onlineB": null
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/04-owner-roster.png"
+      ]
+    },
+    {
+      "id": "UI3-chat-cross-browser",
+      "status": "pass",
+      "expected": "a message typed in the guest browser appears in both browsers",
+      "actual": {
+        "seenByGuest": true,
+        "seenByOwner": true,
+        "marker": "ui-chat-1798451218526"
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/05-owner-chat.png",
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/06-guest-chat.png"
+      ]
+    },
+    {
+      "id": "O12-rendered-coordinates",
+      "status": "pass",
+      "expected": "the rendered map entity sits at the submitted lon/lat",
+      "actual": {
+        "submitted": {
+          "lon": -0.1276,
+          "lat": 51.5072,
+          "kind": "marker",
+          "label": "qa-render"
+        },
+        "rendered": {
+          "lon": -0.1276,
+          "lat": 51.5072
+        }
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/07-rendered-annotation.png"
+      ]
+    },
+    {
+      "id": "O11-frame-progression",
+      "status": "pass",
+      "expected": "the playing tile advances video.currentTime between samples",
+      "actual": {
+        "statePill": "disconnected",
+        "t1": 3.094606,
+        "t2": 8.443027,
+        "delta": 5.348421
+      },
+      "evidence": [
+        "D:\\Claude\\projects\\flytbase-ahc-swe-qa-hackathon\\qa\\evidence\\runs\\demo-presence/screenshots/08-video-playing.png"
+      ]
+    }
+  ],
+  "oracleFailCount": 2,
+  "explorerProbes": [
+    {
+      "name": "anonymous-and-malformed-input",
+      "steps": [
+        "POST /api/incidents empty name → 400",
+        "POST /api/incidents bad credential → 400"
+      ],
+      "observed": "statuses 400, 400",
+      "matchesExpectation": true,
+      "anomaly": false,
+      "evidence": "{\"r1\":{\"error\":\"invalid_request\"},\"r2\":{\"error\":\"invalid_request\"}}"
+    },
+    {
+      "name": "system-surface-sanity",
+      "steps": [
+        "GET /api/health",
+        "GET /api/devices"
+      ],
+      "observed": "simulator=connected video=up devices=8",
+      "matchesExpectation": true,
+      "anomaly": false,
+      "evidence": "{\"health\":{\"status\":\"ok\",\"simulator\":\"connected\",\"video\":\"up\",\"uptime\":60507},\"devices\":8}"
+    },
+    {
+      "name": "telemetry-freshness-honest",
+      "steps": [
+        "subscribe battery for advertised drones",
+        "sample 3.5 s"
+      ],
+      "observed": "10 battery updates over advertised drones",
+      "matchesExpectation": true,
+      "anomaly": false,
+      "evidence": "{\"devices\":[\"drone-1\",\"drone-2\"],\"total\":10}"
+    },
+    {
+      "name": "idempotent-recreate",
+      "steps": [
+        "POST same requestId twice"
+      ],
+      "observed": "first=400 second=400",
+      "matchesExpectation": false,
+      "anomaly": false,
+      "evidence": "{}"
+    }
+  ],
+  "explorerAnomalies": 0,
+  "diagnoses": [],
+  "falsePositives": [],
+  "evidenceFiles": [
+    "result.json",
+    "runner.log",
+    "observations.json",
+    "screenshots/"
+  ]
+}

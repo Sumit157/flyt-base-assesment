@@ -1,0 +1,2007 @@
+{
+  "generatedAt": "2026-12-28T05:25:51.330Z",
+  "finalBatchStamps": [
+    "1798432757937",
+    "1798434176547"
+  ],
+  "stages": {
+    "final": 28,
+    "development": 48
+  },
+  "metrics": {
+    "detectionRate": 1,
+    "singleBugDetectionRate": 1,
+    "falsePositiveRate": 0,
+    "explorerFalsePositives": 0,
+    "falseNegativeRate": 0,
+    "reproductionSuccessRate": 1,
+    "evidenceCompleteness": 1,
+    "runToRunConsistency": 1,
+    "avgTimeToDetectionMs": 10157,
+    "toolUsage": {
+      "modelCalls": 0,
+      "note": "exploratory and diagnostic agents are deterministic scripts (no LLM calls); cost is wall-clock only",
+      "approxCostUsd": 0,
+      "tools": [
+        "Playwright (chromium, headless)",
+        "fetch (REST)",
+        "socket.io-client",
+        "Node 20"
+      ]
+    }
+  },
+  "detectionMatrix": [
+    {
+      "bug": "battery-drop",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O3-freshness-live(2/2)",
+        "O4-telemetry-flow(2/2)",
+        "O13-environment-self-report(2/2)"
+      ],
+      "timeToDetectionMs": 8465,
+      "diagnosticReproduction": "2/2 confirmed-defect (max confidence 0.70)",
+      "explorerAnomalies": 2
+    },
+    {
+      "bug": "chat-to-sender-only",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O6-collab-delivery(2/2)",
+        "UI3-chat-cross-browser(2/2)"
+      ],
+      "timeToDetectionMs": 11732,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "closed-writable",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O1-lifecycle(2/2)"
+      ],
+      "timeToDetectionMs": 126,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "collab-cross-incident",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O10-cross-incident-isolation(2/2)"
+      ],
+      "timeToDetectionMs": 17582,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "gap-loses-latest",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O9-reconnect-recovery(2/2)"
+      ],
+      "timeToDetectionMs": 15000,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "image-size-unchecked",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O7-image-validation(2/2)"
+      ],
+      "timeToDetectionMs": 11946,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "live-seq-regression",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O6-wire-sequence(2/2)"
+      ],
+      "timeToDetectionMs": 11468,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "presence-on-join",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O2b-join-presence(2/2)",
+        "UI2-presence(2/2)"
+      ],
+      "timeToDetectionMs": 3294,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "restricted-any-role",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O5-annotations(2/2)"
+      ],
+      "timeToDetectionMs": 7850,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    },
+    {
+      "bug": "video-says-off",
+      "runs": 2,
+      "detected": 2,
+      "detectionRate": 1,
+      "primaryOracles": [
+        "O8-video-availability(2/2)",
+        "O11-frame-progression(1/2)"
+      ],
+      "timeToDetectionMs": 14102,
+      "diagnosticReproduction": "no anomaly surfaced to diagnostic agent",
+      "explorerAnomalies": 0
+    }
+  ],
+  "combos": [
+    {
+      "run": "B1798432757937-combo-chat-to-sender-only+presence-on-join",
+      "injected": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "detected": true,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ]
+    },
+    {
+      "run": "B1798432757937-combo-live-seq-regression+gap-loses-latest",
+      "injected": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "detected": true,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery"
+      ]
+    },
+    {
+      "run": "B1798434176547-combo-chat-to-sender-only+presence-on-join",
+      "injected": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "detected": true,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ]
+    },
+    {
+      "run": "B1798434176547-combo-live-seq-regression+gap-loses-latest",
+      "injected": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "detected": true,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "runId": "A-baseline",
+      "dir": "A-baseline",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 26526,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-presence-on-join",
+      "dir": "B-bugs-1798392280300-presence-on-join",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 26740,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-chat-to-sender-only",
+      "dir": "B-bugs-1798392280300-chat-to-sender-only",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-collab-delivery"
+      ],
+      "firstFailMs": 10436,
+      "durationMs": 26578,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-collab-cross-incident",
+      "dir": "B-bugs-1798392280300-collab-cross-incident",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O10-cross-incident-isolation"
+      ],
+      "firstFailMs": 15250,
+      "durationMs": 26719,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-live-seq-regression",
+      "dir": "B-bugs-1798392280300-live-seq-regression",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-wire-sequence"
+      ],
+      "firstFailMs": 10520,
+      "durationMs": 26624,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-gap-loses-latest",
+      "dir": "B-bugs-1798392280300-gap-loses-latest",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 13332,
+      "durationMs": 26372,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-closed-writable",
+      "dir": "B-bugs-1798392280300-closed-writable",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O1-lifecycle"
+      ],
+      "firstFailMs": 205,
+      "durationMs": 26043,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-restricted-any-role",
+      "dir": "B-bugs-1798392280300-restricted-any-role",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 6434,
+      "durationMs": 25874,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-image-size-unchecked",
+      "dir": "B-bugs-1798392280300-image-size-unchecked",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O7-image-validation"
+      ],
+      "firstFailMs": 11615,
+      "durationMs": 27015,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-video-says-off",
+      "dir": "B-bugs-1798392280300-video-says-off",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 26723,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-bugs-1798392280300-battery-drop",
+      "dir": "B-bugs-1798392280300-battery-drop",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report"
+      ],
+      "firstFailMs": 6351,
+      "durationMs": 26303,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7
+        }
+      ],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-video-recheck",
+      "dir": "B-video-recheck",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O8-video-availability"
+      ],
+      "firstFailMs": 13469,
+      "durationMs": 27330,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "B-presence-recheck",
+      "dir": "B-presence-recheck",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O2b-join-presence"
+      ],
+      "firstFailMs": 3379,
+      "durationMs": 28202,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "A-baseline2",
+      "dir": "A-baseline2",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O2b-join-presence"
+      ],
+      "firstFailMs": 3376,
+      "durationMs": 29018,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "O2b-join-presence"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "A-baseline3",
+      "dir": "A-baseline3",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 28867,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 0,
+        "complete": false
+      }
+    },
+    {
+      "runId": "A-baseline4",
+      "dir": "A-baseline4",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 84346,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-presence-on-join",
+      "dir": "B1798428271649-presence-on-join",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O2b-join-presence",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 3102,
+      "durationMs": 133897,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-chat-to-sender-only",
+      "dir": "B1798428271649-chat-to-sender-only",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-collab-delivery",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 11320,
+      "durationMs": 106567,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 5,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-collab-cross-incident",
+      "dir": "B1798428271649-collab-cross-incident",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O10-cross-incident-isolation",
+        "UI-suite"
+      ],
+      "firstFailMs": 15515,
+      "durationMs": 67215,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-live-seq-regression",
+      "dir": "B1798428271649-live-seq-regression",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-wire-sequence"
+      ],
+      "firstFailMs": 11318,
+      "durationMs": 39035,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-gap-loses-latest",
+      "dir": "B1798428271649-gap-loses-latest",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O9-reconnect-recovery",
+        "UI-suite"
+      ],
+      "firstFailMs": 14155,
+      "durationMs": 67899,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-closed-writable",
+      "dir": "B1798428271649-closed-writable",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O1-lifecycle",
+        "UI-suite"
+      ],
+      "firstFailMs": 80,
+      "durationMs": 68948,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-restricted-any-role",
+      "dir": "B1798428271649-restricted-any-role",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 7770,
+      "durationMs": 71136,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-image-size-unchecked",
+      "dir": "B1798428271649-image-size-unchecked",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O7-image-validation",
+        "UI-suite"
+      ],
+      "firstFailMs": 11854,
+      "durationMs": 82489,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-video-says-off",
+      "dir": "B1798428271649-video-says-off",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O8-video-availability",
+        "UI-suite"
+      ],
+      "firstFailMs": 13644,
+      "durationMs": 66796,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-battery-drop",
+      "dir": "B1798428271649-battery-drop",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 4,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report",
+        "UI-suite"
+      ],
+      "firstFailMs": 7557,
+      "durationMs": 110258,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7
+        }
+      ],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 3,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-combo-chat-to-sender-only+presence-on-join",
+      "dir": "B1798428271649-combo-chat-to-sender-only+presence-on-join",
+      "stage": "development",
+      "mode": "combo",
+      "injectedBugs": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI-suite"
+      ],
+      "firstFailMs": 3092,
+      "durationMs": 81881,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798428271649-combo-live-seq-regression+gap-loses-latest",
+      "dir": "B1798428271649-combo-live-seq-regression+gap-loses-latest",
+      "stage": "development",
+      "mode": "combo",
+      "injectedBugs": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery",
+        "UI-suite"
+      ],
+      "firstFailMs": 11226,
+      "durationMs": 77569,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "C1798428271649-recovery",
+      "dir": "C1798428271649-recovery",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "UI-suite"
+      ],
+      "firstFailMs": null,
+      "durationMs": 68891,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "UI-suite"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline5",
+      "dir": "A-baseline5",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 110366,
+      "durationMs": 114751,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "UI3-chat-cross-browser"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline6",
+      "dir": "A-baseline6",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 100360,
+      "durationMs": 104645,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "UI3-chat-cross-browser"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline7",
+      "dir": "A-baseline7",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 114070,
+      "durationMs": 118032,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "UI3-chat-cross-browser"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline8",
+      "dir": "A-baseline8",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 97178,
+      "durationMs": 101394,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "UI3-chat-cross-browser"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline9",
+      "dir": "A-baseline9",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 120068,
+      "durationMs": 123970,
+      "explorerAnomalies": 0,
+      "falsePositives": [
+        "UI3-chat-cross-browser"
+      ],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline10",
+      "dir": "A-baseline10",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 77764,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 5,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-presence-on-join",
+      "dir": "B1798431283390-presence-on-join",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O2b-join-presence",
+        "UI2-presence"
+      ],
+      "firstFailMs": 3122,
+      "durationMs": 93287,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-chat-to-sender-only",
+      "dir": "B1798431283390-chat-to-sender-only",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-collab-delivery",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 11463,
+      "durationMs": 97814,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-collab-cross-incident",
+      "dir": "B1798431283390-collab-cross-incident",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O10-cross-incident-isolation"
+      ],
+      "firstFailMs": 15500,
+      "durationMs": 48891,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 5,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-live-seq-regression",
+      "dir": "B1798431283390-live-seq-regression",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 11630,
+      "durationMs": 93209,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 3,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-gap-loses-latest",
+      "dir": "B1798431283390-gap-loses-latest",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 14441,
+      "durationMs": 100705,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 3,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-closed-writable",
+      "dir": "B1798431283390-closed-writable",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O1-lifecycle",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 110,
+      "durationMs": 105792,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-restricted-any-role",
+      "dir": "B1798431283390-restricted-any-role",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 7681,
+      "durationMs": 106139,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-image-size-unchecked",
+      "dir": "B1798431283390-image-size-unchecked",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O7-image-validation",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 11906,
+      "durationMs": 88559,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 3,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-video-says-off",
+      "dir": "B1798431283390-video-says-off",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O8-video-availability"
+      ],
+      "firstFailMs": 13751,
+      "durationMs": 53829,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-battery-drop",
+      "dir": "B1798431283390-battery-drop",
+      "stage": "development",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report"
+      ],
+      "firstFailMs": 7715,
+      "durationMs": 48925,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7
+        }
+      ],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-combo-chat-to-sender-only+presence-on-join",
+      "dir": "B1798431283390-combo-chat-to-sender-only+presence-on-join",
+      "stage": "development",
+      "mode": "combo",
+      "injectedBugs": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "oracleFailCount": 4,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 3062,
+      "durationMs": 89696,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 4,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798431283390-combo-live-seq-regression+gap-loses-latest",
+      "dir": "B1798431283390-combo-live-seq-regression+gap-loses-latest",
+      "stage": "development",
+      "mode": "combo",
+      "injectedBugs": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 11692,
+      "durationMs": 87815,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 5,
+        "complete": true
+      }
+    },
+    {
+      "runId": "C1798431283390-recovery",
+      "dir": "C1798431283390-recovery",
+      "stage": "development",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 64584,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline11",
+      "dir": "A-baseline11",
+      "stage": "final",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 40735,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-presence-on-join",
+      "dir": "B1798432757937-presence-on-join",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O2b-join-presence",
+        "UI2-presence"
+      ],
+      "firstFailMs": 3204,
+      "durationMs": 48632,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-chat-to-sender-only",
+      "dir": "B1798432757937-chat-to-sender-only",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-collab-delivery",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 11287,
+      "durationMs": 64931,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-collab-cross-incident",
+      "dir": "B1798432757937-collab-cross-incident",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O10-cross-incident-isolation"
+      ],
+      "firstFailMs": 15766,
+      "durationMs": 40046,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-live-seq-regression",
+      "dir": "B1798432757937-live-seq-regression",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-wire-sequence"
+      ],
+      "firstFailMs": 11214,
+      "durationMs": 37735,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-gap-loses-latest",
+      "dir": "B1798432757937-gap-loses-latest",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 14167,
+      "durationMs": 38834,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-closed-writable",
+      "dir": "B1798432757937-closed-writable",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O1-lifecycle"
+      ],
+      "firstFailMs": 78,
+      "durationMs": 39978,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-restricted-any-role",
+      "dir": "B1798432757937-restricted-any-role",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 7754,
+      "durationMs": 37778,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-image-size-unchecked",
+      "dir": "B1798432757937-image-size-unchecked",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O7-image-validation"
+      ],
+      "firstFailMs": 11533,
+      "durationMs": 40466,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-video-says-off",
+      "dir": "B1798432757937-video-says-off",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O8-video-availability"
+      ],
+      "firstFailMs": 13682,
+      "durationMs": 39985,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-battery-drop",
+      "dir": "B1798432757937-battery-drop",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report"
+      ],
+      "firstFailMs": 7489,
+      "durationMs": 39560,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7
+        }
+      ],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-combo-chat-to-sender-only+presence-on-join",
+      "dir": "B1798432757937-combo-chat-to-sender-only+presence-on-join",
+      "stage": "final",
+      "mode": "combo",
+      "injectedBugs": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "oracleFailCount": 4,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 3288,
+      "durationMs": 73665,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798432757937-combo-live-seq-regression+gap-loses-latest",
+      "dir": "B1798432757937-combo-live-seq-regression+gap-loses-latest",
+      "stage": "final",
+      "mode": "combo",
+      "injectedBugs": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 11241,
+      "durationMs": 41008,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "C1798432757937-recovery",
+      "dir": "C1798432757937-recovery",
+      "stage": "final",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 38549,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 6,
+        "complete": true
+      }
+    },
+    {
+      "runId": "A-baseline12",
+      "dir": "A-baseline12",
+      "stage": "final",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 49974,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-presence-on-join",
+      "dir": "B1798434176547-presence-on-join",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "presence-on-join"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O2b-join-presence",
+        "UI2-presence"
+      ],
+      "firstFailMs": 3384,
+      "durationMs": 63862,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-chat-to-sender-only",
+      "dir": "B1798434176547-chat-to-sender-only",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "chat-to-sender-only"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-collab-delivery",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 12176,
+      "durationMs": 82870,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-collab-cross-incident",
+      "dir": "B1798434176547-collab-cross-incident",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "collab-cross-incident"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O10-cross-incident-isolation"
+      ],
+      "firstFailMs": 19398,
+      "durationMs": 56004,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-live-seq-regression",
+      "dir": "B1798434176547-live-seq-regression",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "live-seq-regression"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O6-wire-sequence"
+      ],
+      "firstFailMs": 11722,
+      "durationMs": 48536,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-gap-loses-latest",
+      "dir": "B1798434176547-gap-loses-latest",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 15833,
+      "durationMs": 57976,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-closed-writable",
+      "dir": "B1798434176547-closed-writable",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "closed-writable"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O1-lifecycle"
+      ],
+      "firstFailMs": 173,
+      "durationMs": 51257,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-restricted-any-role",
+      "dir": "B1798434176547-restricted-any-role",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "restricted-any-role"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O5-annotations"
+      ],
+      "firstFailMs": 7946,
+      "durationMs": 55339,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-image-size-unchecked",
+      "dir": "B1798434176547-image-size-unchecked",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "image-size-unchecked"
+      ],
+      "oracleFailCount": 1,
+      "failedOracles": [
+        "O7-image-validation"
+      ],
+      "firstFailMs": 12358,
+      "durationMs": 50445,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-video-says-off",
+      "dir": "B1798434176547-video-says-off",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "video-says-off"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O8-video-availability",
+        "O11-frame-progression"
+      ],
+      "firstFailMs": 14521,
+      "durationMs": 94022,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 7,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-battery-drop",
+      "dir": "B1798434176547-battery-drop",
+      "stage": "final",
+      "mode": "single",
+      "injectedBugs": [
+        "battery-drop"
+      ],
+      "oracleFailCount": 3,
+      "failedOracles": [
+        "O3-freshness-live",
+        "O4-telemetry-flow",
+        "O13-environment-self-report"
+      ],
+      "firstFailMs": 9441,
+      "durationMs": 53953,
+      "explorerAnomalies": 1,
+      "falsePositives": [],
+      "diagnoses": [
+        {
+          "anomaly": "telemetry-freshness-honest",
+          "classification": "confirmed-defect",
+          "confidence": 0.7
+        }
+      ],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-combo-chat-to-sender-only+presence-on-join",
+      "dir": "B1798434176547-combo-chat-to-sender-only+presence-on-join",
+      "stage": "final",
+      "mode": "combo",
+      "injectedBugs": [
+        "chat-to-sender-only",
+        "presence-on-join"
+      ],
+      "oracleFailCount": 4,
+      "failedOracles": [
+        "O2b-join-presence",
+        "O6-collab-delivery",
+        "UI2-presence",
+        "UI3-chat-cross-browser"
+      ],
+      "firstFailMs": 3489,
+      "durationMs": 95047,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "B1798434176547-combo-live-seq-regression+gap-loses-latest",
+      "dir": "B1798434176547-combo-live-seq-regression+gap-loses-latest",
+      "stage": "final",
+      "mode": "combo",
+      "injectedBugs": [
+        "live-seq-regression",
+        "gap-loses-latest"
+      ],
+      "oracleFailCount": 2,
+      "failedOracles": [
+        "O6-wire-sequence",
+        "O9-reconnect-recovery"
+      ],
+      "firstFailMs": 11966,
+      "durationMs": 58544,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    },
+    {
+      "runId": "C1798434176547-recovery",
+      "dir": "C1798434176547-recovery",
+      "stage": "final",
+      "mode": "baseline",
+      "injectedBugs": [],
+      "oracleFailCount": 0,
+      "failedOracles": [],
+      "firstFailMs": null,
+      "durationMs": 59540,
+      "explorerAnomalies": 0,
+      "falsePositives": [],
+      "diagnoses": [],
+      "evidence": {
+        "files": "3/3",
+        "screenshots": 8,
+        "complete": true
+      }
+    }
+  ]
+}
