@@ -1,4 +1,4 @@
-# Design Document — FlytBase Live Incident Response (2 pages)
+# Design Document — FlytBase Live Incident Response
 
 **Status:** product blocks implemented and verified (117/117 tests, typecheck clean — exit 0 re-verified 28 Dec 2026 — Docker stack live); **independent QA system implemented and evaluated** — ten injected bugs detected blind, 0 false positives, recovery green (`qa/evidence/report.md`). The fresh validation batch `F1798447912067` independently detected 20/20 single-bug runs and 2/2 combinations, recorded 0 false positives across 36 healthy checks, and passed the saved-prompt boundary scan in 24/24 runs (`qa/evidence/report-fresh-F1798447912067.md`). 28 Dec 2026.
 
