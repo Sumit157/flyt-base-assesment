@@ -19,7 +19,7 @@ Legend: `[x]` done and evidenced · `[~]` partially done (note says what remains
 - [x] Tests interact with the running product — `qa/` drives the live Docker stack over REST, Socket.IO and Playwright (18 checks/round).
 - [x] Level 1, 2 and 3 scenarios included — catalogue (`docs/qa/SCENARIO_CATALOGUE.md`) mapped to executed oracle IDs.
 - [x] Correctness oracles have independent inputs — `qa/src/oracles.js` (pure functions; fixture coordinates vs rendered entity, sampled media time, server history vs wire sequence).
-- [x] Healthy baseline passes repeatedly — 4 healthy baselines + 2 recovery rounds green, **0 false positives** (`qa/evidence/report.md`).
+- [x] Healthy baseline passes repeatedly — historical baselines and recovery rounds green (`qa/evidence/report.md`); fresh batch `F1798447912067` also passed both 18-check healthy rounds with **0/36 false-positive checks** (`qa/evidence/report-fresh-F1798447912067.md`).
 - [x] Tester is blind to active bug identity — only the orchestrator toggles bugs; agents get requirements/observations only; evidence paths in prompts are redacted to neutral relative references (run-directory names, which encode the bug id, never reach an agent); saved prompts auditable per run (pre-redaction prompts from earlier runs retain absolute paths — documented in `QA_ARCHITECTURE.md`).
 - [x] Each injected bug is independently switchable — ten toggles in `backend/src/control/bugs.ts`, default OFF, `docs/qa/BUG_REGISTRY.md`.
 - [x] Each injected bug has reproducible evidence — per-run `result.json`, `runner.log`, screenshots, oracle expected/actual.
@@ -32,12 +32,12 @@ Legend: `[x]` done and evidenced · `[~]` partially done (note says what remains
 - [~] No unrelated changes — working tree is Blocks 1–5 + the QA system (`qa/`, `backend/src/control/bugs.ts`); upstream remote untouched.
 - [x] Documentation and `current_state.md` are current (updated with the QA phase).
 - [x] Known limitations are documented (`current_state.md`, risk register, design document).
-- [x] Git working tree and commit state reviewed — nothing staged, HEAD `ea44f50`, no push (final numbers in the completion report).
+- [~] Git working tree and commit state must be checked again immediately before final submission; repository edits are being prepared on `submission/final-polish`.
 
 ## Submission
-- [x] Design document is two pages maximum — `docs/submission/DESIGN_DOCUMENT.md`.
-- [ ] Demo video is ten minutes maximum — script ready (`docs/submission/DEMO_SCRIPT.md`, now with a live blind-detection section), **recording pending**.
+- [~] Design document content is drafted in `docs/submission/DESIGN_DOCUMENT.md`; the two-page limit remains **unverified until the exported PDF is rendered and checked**.
+- [ ] Demo video is ten minutes maximum — script ready (`docs/submission/DEMO_SCRIPT.md`, now with a pre-recorded blind-detection sequence), **recording pending**.
 - [~] Demo shows product architecture and agentic testing — architecture documented; agentic testing is now demonstrable live (`DEMO_SCRIPT.md` §8) — **recording still pending**.
 - [~] Demo includes a bug detection example — the script's §8 is a real blind run (baseline → inject → FAIL with evidence → disable → recovery); **to be recorded**.
 - [x] Tools/models and simplifications are accurately described (design document §simplifications; QA agents are deterministic scripts — 0 LLM calls, stated honestly).
-- [ ] Links/files are accessible to the evaluator — pending upload/PDF conversion.
+- [ ] Links/files are accessible to the evaluator — pending final PDF export, demo recording and upload. Fresh QA report: `qa/evidence/report-fresh-F1798447912067.md`.

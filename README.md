@@ -42,8 +42,8 @@ docker compose version
 ## 2. Run it
 
 ```bash
-git clone https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon.git
-cd flytbase-ahc-swe-qa-hackathon
+git clone https://github.com/Sumit157/flyt-base-assesment.git
+cd flyt-base-assesment
 docker compose watch
 ```
 
@@ -138,7 +138,7 @@ docker compose down                          # stop everything
 ## 6. What is in the repo
 
 ```
-flytbase-ahc-swe-qa-hackathon/
+flyt-base-assesment/
 ├── frontend/       Cockpit UI. React 18 + Vite + Cesium. Vite dev server on :4010 in
 │                   watch mode (the production image serves it behind nginx).
 ├── backend/        Express + socket.io on :4000. Fans telemetry out to browsers,
@@ -217,11 +217,12 @@ cockpit. **Implemented and tested** (117 automated tests; live API/socket checks
 the product runtime and from `npm test`):
 
 ```bash
-cd qa && npm install                    # once (Playwright chromium too)
-node src/orchestrator.js my-run --baseline   # healthy baseline round
-node src/orchestrator.js my-run --bug <id>   # one blind injected-bug round
-node src/run-matrix.js                  # all ten bugs + combos + recovery
-node src/report.js                      # qa/evidence/report.json + report.md
+cd qa && npm install                    # once
+npx playwright install chromium           # once, installs the browser binary
+npm run round -- my-run --baseline      # healthy baseline round
+npm run round -- my-bug --bug <id>      # one blind injected-bug round
+npm run matrix                          # all ten bugs + combos + recovery
+npm run report                          # historical aggregate report
 ```
 
 - 18 deterministic checks per round over REST + Socket.IO (lifecycle, presence,
@@ -232,8 +233,8 @@ node src/report.js                      # qa/evidence/report.json + report.md
 - Ten product-bug toggles (default **OFF**, `POST /api/control/bug`, not linked from any
   UI) let the orchestrator run blind evaluations; the exploratory and diagnostic agents
   are fault-blind by construction — see [docs/qa/QA_ARCHITECTURE.md](docs/qa/QA_ARCHITECTURE.md).
-- Results: `qa/evidence/report.md` (detection matrix, false-positive analysis) and
-  `qa/evidence/runs/<runId>/` (verdicts, logs, screenshots, saved agent prompts).
+- Fresh blind validation (28 Dec 2026): `qa/evidence/report-fresh-F1798447912067.md` — 20/20 single-bug runs and 2/2 combinations detected, 0/36 false-positive healthy checks, and 24/24 saved explorer prompts passed the boundary scan.
+- Historical results: `qa/evidence/report.md` (detection matrix, false-positive analysis). Per-run verdicts, logs, screenshots and saved prompts are under `qa/evidence/runs/<runId>/`.
 
 Details, API tables and error codes: [docs/reference.md](docs/reference.md).
 

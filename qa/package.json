@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Independent agentic QA system for the FlytBase incident workspace (runs outside the product runtime).",
   "scripts": {
-    "suite": "node src/run-suite.js",
-    "evaluate": "node src/evaluate.js",
+    "round": "node src/orchestrator.js",
+    "matrix": "node src/run-matrix.js",
     "report": "node src/report.js"
   },
   "dependencies": {
