@@ -27,6 +27,36 @@ export const DRONE_ATTRIBUTES: DroneAttribute[] = [
 
 export const DOCK_ATTRIBUTES: DockAttribute[] = ['heartbeat', 'dock'];
 
+// --- Telemetry freshness (Phase 3, decision D4) ---
+
+export type FreshnessState = 'live' | 'delayed' | 'stale' | 'disconnected' | 'unavailable';
+
+/**
+ * Expected update interval per attribute, measured from the simulator: tick is 500 ms
+ * and world.ts publishes position/attitude every tick (2 Hz), heartbeat/battery/
+ * flight_status/dock on every 2nd tick (1 Hz). Event-driven attributes (alerts, video)
+ * are intentionally absent — they have no cadence, so freshness does not apply.
+ */
+export const EXPECTED_INTERVAL_MS: Partial<Record<TelemetryAttribute, number>> = {
+  global_position: 500,
+  attitude: 500,
+  heartbeat: 1000,
+  battery: 1000,
+  flight_status: 1000,
+  dock: 1000,
+};
+
+/**
+ * Age thresholds beyond the Live window (D4): ≤ 10 s Delayed (covers the default
+ * socket-delay fault of 1500 ms plus jitter), ≤ 60 s Stale (sim paused), older counts
+ * as Disconnected. Freshness always uses local receipt time, never payload timestamps
+ * (browser/container clock skew).
+ */
+export const FRESHNESS_THRESHOLDS = {
+  delayedMs: 10_000,
+  disconnectedMs: 60_000,
+} as const;
+
 export function topic(orgId: string, deviceId: string, attribute: TelemetryAttribute): string {
   return `${orgId}/${deviceId}/telemetry/${attribute}`;
 }
@@ -262,13 +292,19 @@ export interface CreatedInvite extends Invite {
 
 // --- Event log envelope (one JSONL line per event, see ADR-001) ---
 
+export type AnnotationEventType = 'annotation.created' | 'annotation.updated' | 'annotation.deleted';
+
+export type CommunicationEventType = 'message.sent' | 'observation.created';
+
 export type IncidentEventType =
   | 'incident.created'
   | 'participant.joined'
   | 'participant.left'
   | 'invite.created'
   | 'invite.revoked'
-  | 'incident.ended';
+  | 'incident.ended'
+  | AnnotationEventType
+  | CommunicationEventType;
 
 export interface IncidentEventBase {
   incidentId: string;
@@ -328,7 +364,102 @@ export type IncidentEvent =
   | (IncidentEventBase & { type: 'participant.left'; payload: ParticipantLeftPayload })
   | (IncidentEventBase & { type: 'invite.created'; payload: InviteCreatedPayload })
   | (IncidentEventBase & { type: 'invite.revoked'; payload: InviteRevokedPayload })
-  | (IncidentEventBase & { type: 'incident.ended'; payload: IncidentEndedPayload });
+  | (IncidentEventBase & { type: 'incident.ended'; payload: IncidentEndedPayload })
+  | (IncidentEventBase & { type: 'annotation.created'; payload: AnnotationCreatedPayload })
+  | (IncidentEventBase & { type: 'annotation.updated'; payload: AnnotationUpdatedPayload })
+  | (IncidentEventBase & { type: 'annotation.deleted'; payload: AnnotationDeletedPayload })
+  | (IncidentEventBase & { type: 'message.sent'; payload: MessageSentPayload })
+  | (IncidentEventBase & { type: 'observation.created'; payload: ObservationCreatedPayload });
+
+// --- Map annotations (Phase 3, Block 2) ---
+
+export type AnnotationKind = 'marker' | 'restricted';
+
+/** Shared map annotation. Sequence/timestamps live on the event envelope, not here. */
+export interface Annotation {
+  id: string;
+  incidentId: string;
+  authorId: string;
+  authorName: string;
+  kind: AnnotationKind;
+  label: string;
+  lon: number;
+  lat: number;
+  /** Circle radius in metres; markers are always 0. */
+  radiusM: number;
+  /** Server timestamp of the event that created this annotation. */
+  createdAt: string;
+}
+
+export interface AnnotationCreatedPayload {
+  requestId: string;
+  annotation: Annotation;
+}
+
+export interface AnnotationUpdatedPayload {
+  annotation: Annotation;
+}
+
+export interface AnnotationDeletedPayload {
+  id: string;
+}
+
+// --- Chat & observations (Phase 3, Block 3) ---
+
+/** One chat line. Sequence/timestamps live on the event envelope. */
+export interface IncidentMessage {
+  id: string;
+  incidentId: string;
+  authorId: string;
+  authorName: string;
+  text: string;
+  /** Server timestamp of the event that created this message. */
+  createdAt: string;
+}
+
+export interface IncidentObservation {
+  id: string;
+  incidentId: string;
+  authorId: string;
+  authorName: string;
+  text: string;
+  /** Data URLs (`data:<mime>;base64,...`) validated server-side: MIME type and decoded size. */
+  images: string[];
+  /** Server timestamp of the event that created this observation. */
+  createdAt: string;
+}
+
+export interface MessageSentPayload {
+  requestId: string;
+  message: IncidentMessage;
+}
+
+export interface ObservationCreatedPayload {
+  requestId: string;
+  observation: IncidentObservation;
+}
+
+/** Validation bounds shared by the server and the workspace forms. */
+export const COMMUNICATION_LIMITS = {
+  /** Hard cap on a chat message (assessment requirement). */
+  messageMax: 2000,
+  observationTextMax: 4000,
+  /** Decoded (pre-base64) bytes per image — the approved 700 KB limit. */
+  imageMaxBytes: 700 * 1024,
+  imageMaxCount: 4,
+  imageMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
+} as const;
+
+/** The annotation events only, as served by `GET /annotations?after=` and `annotation:changed`. */
+export type AnnotationEvent = Extract<IncidentEvent, { type: AnnotationEventType }>;
+export type CommunicationEvent = Extract<IncidentEvent, { type: CommunicationEventType }>;
+
+/** Validation bounds shared by the server and the workspace form. */
+export const ANNOTATION_LIMITS = {
+  labelMax: 120,
+  radiusMinM: 1,
+  radiusMaxM: 100_000,
+} as const;
 
 // --- REST DTOs (/api/incidents) ---
 
@@ -386,8 +517,52 @@ export interface InviteListResponse {
   invites: Invite[];
 }
 
+export interface CreateAnnotationRequest {
+  kind: AnnotationKind;
+  label: string;
+  lon: number;
+  lat: number;
+  /** Required for `restricted`; ignored for `marker`. */
+  radiusM?: number;
+  /** One uuid per logical form submission, reused on retry (idempotency key). */
+  requestId: string;
+}
+
+export interface UpdateAnnotationRequest {
+  label?: string;
+  lon?: number;
+  lat?: number;
+  radiusM?: number;
+}
+
+export interface AnnotationListResponse {
+  /** Annotation events with sequence > `after`, in order — initial load uses `after=0`. */
+  events: IncidentEvent[];
+  /** Highest sequence in the incident; the client's next `after` for gap recovery. */
+  lastSequence: number;
+}
+
+/** Shared shape of every `?after=<seq>` event feed (annotations, messages, observations). */
+export type EventListResponse = AnnotationListResponse;
+
+export interface SendMessageRequest {
+  text: string;
+  /** One uuid per logical form submission, reused on retry (idempotency key). */
+  requestId: string;
+}
+
+export interface CreateObservationRequest {
+  text: string;
+  /** Optional data URLs; each validated for MIME type and decoded size. */
+  images?: string[];
+  /** One uuid per logical form submission, reused on retry (idempotency key). */
+  requestId: string;
+}
+
 export const INCIDENT_ERRORS = {
   INVALID_REQUEST: 'invalid_request',
+  INVALID_ANNOTATION: 'invalid_annotation',
+  INVALID_IMAGE: 'invalid_image',
   UNAUTHORIZED: 'unauthorized',
   FORBIDDEN: 'forbidden',
   INCIDENT_CLOSED: 'incident_closed',
@@ -411,6 +586,10 @@ export interface IncidentErrorResponse {
 export const INCIDENT_SOCKET_EVENTS = {
   STATE: 'incident:state',
   ENDED: 'incident:ended',
+  PRESENCE: 'incident:presence',
+  ANNOTATION_CHANGED: 'annotation:changed',
+  MESSAGE_CHANGED: 'message:changed',
+  OBSERVATION_CHANGED: 'observation:changed',
 } as const;
 
 export interface IncidentStateEvent {
@@ -418,7 +597,22 @@ export interface IncidentStateEvent {
   participants: Participant[];
 }
 
+/** Derived from live incident sockets at emit time; never persisted. */
+export interface IncidentPresenceEvent {
+  incidentId: string;
+  participantIds: string[];
+}
+
 export interface IncidentEndedEvent {
   incidentId: string;
   endedAt: string;
 }
+
+/** Payload of `annotation:changed`: the single annotation event just appended. */
+export type AnnotationChangedEvent = AnnotationEvent;
+
+/** Payload of `message:changed`: the single chat event just appended. */
+export type MessageChangedEvent = Extract<CommunicationEvent, { type: 'message.sent' }>;
+
+/** Payload of `observation:changed`: the single observation event just appended. */
+export type ObservationChangedEvent = Extract<CommunicationEvent, { type: 'observation.created' }>;

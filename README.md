@@ -6,11 +6,12 @@ produces all of the data. You build your feature on top of it.
 
 Everything runs in Docker. You do not need Node, npm or any account or API key.
 
-Two pages:
+Two pages, plus the incident workspace added in Phase 3:
 
 | URL | Page | Use it for |
 |---|---|---|
-| http://localhost:4010 | **Cockpit** | The app you extend. Map, telemetry, video. |
+| http://localhost:4010 | **Cockpit** | The original app. Map, telemetry, video. |
+| http://localhost:4010/lobby | **Incident workspace** | Create or join an incident, then collaborate live (map, chat, observations, video). |
 | http://localhost:4000/dashboard | **Control panel** | Add drones, take off, land, video on/off. Faults are tucked away at the bottom. |
 
 This page gets you running and through your first change. The control API,
@@ -138,12 +139,15 @@ docker compose down                          # stop everything
 
 ```
 flytbase-ahc-swe-qa-hackathon/
-├── frontend/       Cockpit UI. React 18 + Vite + Cesium. Served by nginx on :4010.
+├── frontend/       Cockpit UI. React 18 + Vite + Cesium. Vite dev server on :4010 in
+│                   watch mode (the production image serves it behind nginx).
 ├── backend/        Express + socket.io on :4000. Fans telemetry out to browsers,
 │                   exposes the control API, serves the control panel.
 ├── simulator/      Drone and dock state machines. Publishes telemetry to the backend.
 ├── video/          MediaMTX. Streams one of four bundled clips per drone over WebRTC (WHEP) on :8889.
 ├── protocol/       TypeScript types shared by all of the above: topics, payloads, commands.
+├── qa/             Independent black-box QA system: scenario runner, Playwright browser
+│                   executor, oracles, exploratory/diagnostic agents, reporter + evidence/.
 ├── docs/reference.md  Control API, faults, socket protocol, where to add things.
 ├── docker-compose.yml
 └── .env.example    Every setting, with its default.
@@ -181,17 +185,55 @@ Each folder has its own README with more detail.
 
 ## Incidents
 
-Phase 2 adds live incident response on top of the starter cockpit:
+Phase 2 and Phase 3 add a live incident-response workspace on top of the starter
+cockpit. **Implemented and tested** (117 automated tests; live API/socket checks):
 
 - Open http://localhost:4010/**lobby** — create an incident (you become the owner)
   or paste an invite code.
 - Share an invite link from the incident page (owner only, shown once). It opens
   at `/join/<code>`; anyone with the link joins with just a name.
-- The incident page shows the live participant roster, invite creation/revocation,
-  leave and end. Ending revokes every session and invite immediately.
+- **Roster and presence:** live participant list with online/offline dots driven by
+  `incident:presence`; leaving via REST removes you from presence immediately.
+- **Telemetry freshness:** every drone shows `live` / `delayed` / `stale` /
+  `disconnected` / `unavailable` from local receipt times (Block 1).
+- **Shared map annotations:** any member can drop a marker, owners and operators can
+  draw circular restricted areas; both sync live to everyone in the incident and
+  persist in the event log (Block 2).
+- **Chat and observations:** incident-scoped messages (2 000 character cap) and
+  observations with up to four image attachments (700 KB each, validated server-side
+  as data URLs); both stream live and recover missed events after a reconnect
+  (Block 3).
+- **Multi-drone video grid:** one WHEP tile per drone over the map with the same five
+  freshness states; connections close when a tile unmounts or the incident ends
+  (Block 4). The original cockpit FPV tile at `/` is unchanged.
+- **Access control:** membership and open-incident checks on every read and write,
+  restricted areas restricted to owner/operator, annotations editable by their author
+  or the owner. Ending an incident revokes every session immediately.
 - Incident history is append-only JSONL under `data/` (git-ignored, bind-mounted
   in Docker), so incidents survive restarts. Everything else still resets.
-- The cockpit map stays at `/` and links to the lobby from its header.
+- The original cockpit map stays at `/` and links to the lobby from its header.
+
+**Independent QA system** (Phase 6, `qa/`, runs against the live stack — separate from
+the product runtime and from `npm test`):
+
+```bash
+cd qa && npm install                    # once (Playwright chromium too)
+node src/orchestrator.js my-run --baseline   # healthy baseline round
+node src/orchestrator.js my-run --bug <id>   # one blind injected-bug round
+node src/run-matrix.js                  # all ten bugs + combos + recovery
+node src/report.js                      # qa/evidence/report.json + report.md
+```
+
+- 18 deterministic checks per round over REST + Socket.IO (lifecycle, presence,
+  freshness, telemetry, annotations, collaboration, image limits, video, reconnect,
+  isolation, environment self-report) plus a Playwright walkthrough in separate browser
+  contexts per participant, a **frame-progression** check on the live video tile and a
+  **rendered-coordinates** check against the map.
+- Ten product-bug toggles (default **OFF**, `POST /api/control/bug`, not linked from any
+  UI) let the orchestrator run blind evaluations; the exploratory and diagnostic agents
+  are fault-blind by construction — see [docs/qa/QA_ARCHITECTURE.md](docs/qa/QA_ARCHITECTURE.md).
+- Results: `qa/evidence/report.md` (detection matrix, false-positive analysis) and
+  `qa/evidence/runs/<runId>/` (verdicts, logs, screenshots, saved agent prompts).
 
 Details, API tables and error codes: [docs/reference.md](docs/reference.md).
 

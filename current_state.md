@@ -13,70 +13,99 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 - Repository: `https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon`
 - Local clone: completed by user
 - Local deployment: Docker Compose (backend, simulator, frontend, video) on `localhost:4010` / `:4000`
-- Current branch / commit: `main` @ **`fa8020f`** — Phase 2 implementation reviewed and accepted; committed locally, **not pushed**. Message: `feat(incident): Phase 2 incident foundation — JSONL event store, lifecycle/invites, scoped REST+socket auth, lobby/join/room UI` (parent `1b489b0`, "Updated Phase 1 with all docs").
-- Node/npm versions: Node **v20.20.2** via fnm (installed this phase; `.node-version` pins it), npm from Node 20
-- Docker Compose service/container status: backend, simulator, frontend, video all built and running with Phase 2 code (backend rebuilt after `docker compose restart backend` persistence check)
+- Current branch / commit: `main` @ **`ea44f50`**. Phase 1 and Phase 2 commits (through `ea44f50`, including `fa8020f`) are **pushed to `origin`** (personal remote). Phase 3 Blocks 1–5 and Phase 6 (independent QA system) are implemented and verified but **entirely uncommitted and unpushed** (57 paths: 39 modified, 18 new — incl. `qa/` with its evidence). **Nothing has been pushed to `upstream`** (local `upstream/main` sits 3 commits behind `main`).
+- Node/npm versions: Node **v20.20.2** via fnm (`.node-version` pins it), npm from Node 20
+- Docker Compose service/container status: backend, simulator, frontend, video all built and running with Phase 3 code (full `docker compose up -d --build` re-verified at Block 5)
+- Remotes: `origin` (user fork), `upstream` (starter kit). **`upstream` is never touched.**
 
 ## Verified baseline (user-reported and screenshot-supported, 27 Dec 2026)
-- [x] Cockpit opens at `http://localhost:4010`.
-- [x] Control panel opens at `http://localhost:4000/dashboard`.
-- [x] Backend health endpoint `http://localhost:4000/api/health` returns `status: ok`, simulator connected and video up.
-- [x] Socket connection displays connected.
-- [x] Four drones and docks appear on the map.
-- [x] Drone telemetry is visible.
-- [x] Video playback works.
-- [x] User manually tested all four drones: take-off works and landing returns each drone to its dock.
-- [x] User has not yet started OpenCode.
-- [x] Git working tree baseline recorded (HEAD `1b489b0`).
-- [x] Docker Compose service list captured.
-- [x] OpenCode Phase 1 audit completed.
-- [x] Audit reviewed and accepted by user.
+- [x] Cockpit opens at `http://localhost:4010`; control panel at `http://localhost:4000/dashboard`.
+- [x] Backend health `http://localhost:4000/api/health` → `status: ok`, simulator connected, video up.
+- [x] Socket badge connected; four drones and docks on the map; telemetry visible; video plays.
+- [x] All four drones take off and land back at their docks (manual).
+- [x] OpenCode Phase 1 audit completed and accepted; ADRs/planning docs committed at `1b489b0`.
+- [x] Phase 2 committed locally at `fa8020f` (not pushed).
 
 ## Phase
-**Phase 2 — Domain model and incident foundation** — implementation complete, reviewed and accepted; committed locally as `fa8020f` (not pushed).
+**Phase 3 — Blocks 1–5 complete** and **Phase 6 — independent QA system complete** (user-approved cycles, one consolidated delivery each).
+Status: complete within approved scope. Blocks 1–4 are implemented **and verified**; Block 5 (integration audit, documentation, design document, demo script, final regression) is complete. Phase 6 implemented the independent QA system (`qa/`) and ran the full blind evaluation (healthy baseline, ten injected bugs, combos, recovery) with results in `qa/evidence/report.md`.
 
-Status: Complete within the approved simplified plan. Delivered:
+### Block 1 — Telemetry freshness and presence (implemented, tested)
+- `frontend/src/incident/freshness.ts`: deterministic precedence Unavailable → socket Disconnected → Live ≤2×interval → Delayed ≤10 s → Stale ≤60 s → Disconnected >60 s; local receipt times only (D4).
+- `frontend/src/incident/DroneFreshness.tsx` panel + `hooks/useNow.ts`; `telemetry.store.ts` records `receivedAt` per attribute; `TelemetryPanel`/`testids.ts` expose last-update/connection test hooks.
+- Presence correction: `broadcastPresence` intersects live sockets with the roster minus `leftAt` participants, and `broadcastIncidentState` rebroadcasts presence on every roster change. Does **not** revoke room access (ADR-004 limitation, documented and tested).
 
-- **Protocol** (`protocol/src/index.ts`): incident domain types, event envelope + `IncidentEvent` union, REST DTOs, `INCIDENT_ERRORS`, `INCIDENT_SOCKET_EVENTS`.
-- **Event store** (`backend/src/incident/store.ts`): append-only JSONL, one `data/incidents/{id}/events.jsonl`, gapless server sequences, replay-derived session/invite/request indexes, torn-final-line recovery, mid-file corruption and sequence-gap startup failures, closed-incident write guard. `EventStore` interface keeps a future SQLite swap behind one type (ADR-001).
-- **Service** (`backend/src/incident/service.ts`): create/join/leave/end, invites (create/list/revoke, 24 h TTL, hash-only, owner-only), idempotency (stable `requestId` + one active session per credential), session resolution (401 unknown/revoked, 403 foreign incident), join addressed by token alone.
-- **Auth + REST** (`backend/src/incident/auth.ts`, `router.ts`): 9 routes under `/api/incidents`, middleware chain, error mapping to the `{ error: code` contract.
-- **Socket.IO** (`backend/src/socket/server.ts`): optional `incident_token` handshake (invalid/revoked → reject), room `incident:{id}`, `incident:state` initial snapshot + roster-change broadcasts, `incident:ended` + room teardown; telemetry paths untouched (ADR-004).
-- **Frontend**: `/lobby` (create + paste-code), `/join/:token`, `/incident/:id` (roster, owner invites with copy-once link, leave, end, live socket state); per-incident credential in localStorage; cockpit at `/` links to the lobby; `socket-client.ts` gained `incident_token` auth, `listen()`, and no-retry on `unauthorized`.
-- **Infra**: `docker-compose.yml` binds `./data:/app/data`; `.gitignore` ignores `data/`.
-- **Tests**: 35 new Vitest tests in `backend/tests/` (`store`, `incidents`, `auth`, `persistence`) + `api.test.ts` temp-dir wiring.
-- **Docs**: ADR-001..004, DECISION_LOG D-005 superseded + D-007..D-010, `docs/reference.md` (Incident API + socket + settings + where-to-add), `PRD_TRACEABILITY.md`, `RISK_REGISTER.md`, `SYSTEM_OVERVIEW.md` as-built, README Incidents section, AGENTS.md notes.
+### Block 2 — Map annotations and restricted areas (implemented, tested)
+- Protocol: `Annotation`, `AnnotationKind`, `ANNOTATION_LIMITS`, `INVALID_ANNOTATION`, `annotation:changed`.
+- Store: `annotation.created|updated|deleted` events, materialised `state.annotations`, in-memory `events()` gap reads.
+- Service/router: `GET/POST/PATCH/DELETE /api/incidents/:id/annotations`, membership + open-incident + role checks (restricted = owner/operator; edit/delete = author or owner), `requestId` idempotency.
+- Frontend: `annotations.ts` reducer, `useAnnotations` hook (initial load → gap fetch → live push → reconnect gap fetch), Cesium rendering (clamped marker/ellipse, `requestRender()`), placement click flow, workspace panel.
 
-### Phase 2 evidence (27 Dec 2026)
-- `npm run typecheck` — clean across protocol, backend, simulator, frontend.
-- `npm test` — **71/71 pass** (backend 44, protocol 13, simulator 12, frontend 2). Baseline was 36/36; all baseline tests still green.
-- Live API flow against the running Docker stack: create 201 → invite 201 (32-char code) → join 201 → both sessions read 200 → cross-incident 403 `forbidden` → non-owner end 403 `owner_required` → owner end 200 `closed` → all sessions 401 → late join 403 `incident_closed` → invite create after close 401.
-- `docker compose restart backend`: incident, roster, invite metadata and both sessions intact afterwards (uptime reset confirmed restart).
-- Socket handshake (live): valid credential → connected + initial `incident:state`; garbage → rejected `unauthorized`; no token → telemetry connection unaffected; `devices` subscription returns 8 devices.
-- UI routes `/`, `/lobby`, `/join/:token`, `/incident/:id` serve the SPA; container serves the new `App.tsx`/`IncidentPage.tsx`/`socket-client.ts` sources; health `simulator: connected`, `video: up`.
+### Block 3 — Chat, observations, image attachments (implemented, tested)
+- Protocol: `IncidentMessage`, `IncidentObservation`, `COMMUNICATION_LIMITS` (2 000 char messages, 4 000 char observations, 700 KB × 4 images, png/jpeg/webp/gif), `message:changed`, `observation:changed`, `invalid_image`.
+- Backend: `sendMessage` / `createObservation` / list feeds, `sanitizeText` + `sanitizeImages` (data-URL shape, MIME allowlist, base64 charset, **decoded** size ≤ 700 KB), `requestId` idempotency, `onCommunication` → `hub.broadcastCommunication`; JSON body limit raised 100 KB → 4 MB to carry a 700 KB image.
+- Frontend: generic `incident/feed.ts` reducer + `useIncidentFeed` hook (same load/push/gap pattern as annotations), Chat and Observations panels with multi-file picker (client checks are UX only — the server re-validates).
+
+### Block 4 — Multi-drone video grid (implemented, tested)
+- `frontend/src/components/VideoGrid.tsx`: one `playWhep` tile per drone over the incident map; cockpit `VideoTile`/`whep.ts`/`CesiumMap` untouched.
+- `incident/videoFreshness.ts`: unavailable (off/never announced) → disconnected (socket down) → live (player rendering) → delayed ≤10 s → stale ≤60 s → disconnected >60 s.
+- Cleanup: effect teardown on unmount and on `incident.status !== 'open'` closes the peer connection and stops the retry loop; disabled streams never start a session.
+
+### Block 5 — Final integration, documentation, submission prep (complete)
+- Integration audit script run against the live stack: 11/11 PASS (create → join → roster → annotations → chat → observation+image → video announce → telemetry → baseline oracle `live` → **fault injected → oracle detects `stale`** → cleared → recovers to `live`).
+- Documentation: README, current_state, PRD traceability, system overview, data flow, security, decision log, risk register, QA docs, submission docs updated to as-built.
+- `docs/submission/DESIGN_DOCUMENT.md` (two pages) and `docs/submission/DEMO_SCRIPT.md` (≤10 minutes) written.
+
+### Evidence (27 Dec 2026)
+- `npm run typecheck` — exit 0 across protocol, backend, simulator, frontend. (Re-verified 28 Dec 2026: the pre-submission audit found a TS2345 at `backend/src/socket/server.ts:155` — an invalid `presence-on-leave` bug id — corrected to the registered `presence-on-join`; typecheck and the 117 tests were re-run green after the fix.)
+- `npm test` — **117/117 pass**: backend 67, simulator 13, frontend 35, protocol 2. (Phase 2 baseline 71 → Blocks 1–2 97 → now 117; every earlier test still runs.)
+- Docker: `docker compose up -d --build` exit 0; health `simulator: connected`, `video: up`; `/`, `/lobby`, `/incident/:id`, `/dashboard` all 200.
+- Live API/socket checks: Block 2 (16/16), Blocks 3–4 (34/34), Block 5 audit (11/11) — scripts live in `%LOCALAPPDATA%\Temp\opencode\`, outside the repo.
+
+## Phase 6 — Independent QA system (implemented, evaluated, 28 Dec 2026)
+- **Architecture** (`docs/qa/QA_ARCHITECTURE.md`): six roles outside the product runtime in `qa/` (plain Node ESM, no build) — scenario runner (`orchestrator.js`, `scenarios.js`, `run-matrix.js`), browser executor (`browser.js`, Playwright, separate context per participant), oracle engine (`oracles.js`, pure functions), exploratory agent (`agents/explorer.js`, 4 fault-blind probes), diagnostic agent (`agents/diagnostic.js`, `confirmed-defect`/`environmental`/`inconclusive` + confidence), reporter (`report.js` → `evidence/report.{json,md}`).
+- **Oracles**: 18 checks per round (current suite) — O1 lifecycle, O2/O2b presence, O3/O4 freshness+flow, O5 annotations, O6 delivery + wire sequence, O7 image limits, O8 video availability, O9 reconnect recovery, O10 isolation, O13 environment self-report, UI1–UI3 browser walkthroughs, **O11 frame progression** (samples `video.currentTime` on a live WHEP tile), **O12 rendered coordinates** (API fixture coordinate read back out of `window.__mapViewer`). Final-batch sizes differ: the earlier final batch `B1798432757937` recorded **16 checks** per run (O11/O12 did not exist yet), the later `B1798434176547` recorded **18**; per-run counts are in each `result.json` and the report counts each run's own checks.
+- **Bug injection**: ten independent default-OFF toggles (`backend/src/control/bugs.ts`, `POST/GET/DELETE /api/control/bug`, not linked from any UI) — registry in `docs/qa/BUG_REGISTRY.md` (private during blind runs).
+- **Information boundary**: only `orchestrator.js`/`run-matrix.js` ever toggle bugs; agents receive requirements, URL, credentials and raw observations only. Enforced by module, prompt, log, runtime and naming boundaries; every run saves `explorer-prompt.txt` for audit. Prompt evidence paths are redacted to neutral relative references (`redactEvidencePaths()` in `agents/explorer.js`) so run-directory names never reach an agent; prompts saved before the 28 Dec 2026 redaction retain absolute paths (historical evidence, left untouched — see `QA_ARCHITECTURE.md`).
+- **Blind evaluation** (two full matrix passes + healthy baselines): **24/24 bug runs detected (10/10 bugs × 2 + 4 combos), 0 false positives, 0 false negatives, recovery rounds green, 100 % run-to-run consistency, ~10 s average time to first detection, 100 % evidence completeness, 0 LLM calls / ≈$0 model cost** (agents are deterministic scripts).
+- **Evidence**: `qa/evidence/report.md` + `report.json`; per-run `qa/evidence/runs/<runId>/` (result.json, runner.log, observations.json, saved prompts, diagnosis JSON, screenshots). 76 runs, 33 MB (346 screenshots); development runs are labelled `development` in the report (browser-suite flakiness found and fixed during development, documented honestly).
+- **Product regression**: `npm run typecheck` exit 0 and `npm test` **117/117** re-verified with all toggles OFF after the QA phase, and again on 28 Dec 2026 during pre-submission audit remediation (typecheck exit 0 after correcting `server.ts:155`; tests 67+13+35+2 = 117); Docker health `simulator: connected`, `video: up`.
 
 ## Last confirmed working behaviour
-Starter cockpit (map, telemetry, video, control panel, faults) works as before. New: incident lobby/join/room flows verified at API and socket level; incident state persists across backend restarts via `data/incidents/*/events.jsonl`.
+Starter cockpit (map, telemetry, video, control panel, faults) unchanged and verified. Incident workspace: create → invite → join → roster/presence → freshness → markers/restricted areas → chat → observations with images → multi-drone video grid, all server-authoritative and persisted to JSONL, with cross-incident isolation and post-closure revocation.
 
-## Known Phase 2 limitations (documented, approved scope)
+## Known limitations (documented, approved scope)
 - Control API (`/api/control/*`) remains unauthenticated (starter property).
-- No rate limiting on incident endpoints (out of scope).
-- Session credential stored in localStorage; server keeps only SHA-256.
-- JSONL appends are synchronous, no fsync (torn-line recovery covers the crash window; `shortcut:` comment in `store.ts`).
-- Real two-browser UI walkthrough and screenshots not yet done (no Playwright in Phase 2) — covered by socket/REST tests; belongs to the QA phase.
-- Excluded from Phase 2 per plan: chat, observations, annotations, presence/locations, incident drone lists, freshness states, history UI, late-join briefing, closed-review UI.
+- No rate limiting on incident endpoints; no telemetry authorisation redesign (D2: client-side scoping).
+- Session credential in localStorage; server keeps only SHA-256.
+- JSONL appends synchronous without fsync (`shortcut:` in `store.ts`); gap reads use an in-memory log rebuilt on replay.
+- No chat/observation edit or delete (append-only feeds); no annotation edit UI (API tested).
+- Images stored inline in JSONL; MIME allowlist is not byte-sniffed; global JSON body limit is 4 MB.
+- Departed sockets keep receiving room broadcasts until disconnect (ADR-004); presence has no idle detection.
+- Closed incidents are not readable after `incident.ended` (sessions revoked); read-only history deferred.
+- Map placement uses `pickEllipsoid` (exact on the default flat ellipsoid, not world terrain).
+- QA suite does not cover viewport/responsive or performance scenarios (catalogue rows L1-006, L3-010 remain open); unknown-field scenario (L2-004) is covered by product tests only.
+- QA agents are deterministic scripts (0 LLM calls): no model-based exploration; confidence scores are heuristics, and every FAIL comes from an oracle.
+- QA browser runs block external map tiles and idle WHEP during interactive phases (renderer load caused early flakiness); video frames are asserted in a dedicated phase with the stream deliberately started.
 
-## Decisions already proposed (not yet implementation-approved)
-- Phase 3 scope (collaboration: chat, observations, map annotations, presence) — **requires explicit user approval before starting.**
+## Outstanding work (requires explicit approval)
+1. Demo video recording (≤10 minutes) using `docs/submission/DEMO_SCRIPT.md` — §8 is now a real blind QA detection run.
+2. Commit Blocks 1–5 + Phase 6 (57 paths; suggested breakdown in the reports) — needs explicit permission; no push without separate permission.
+3. Optional QA scope still open: viewport/responsive and performance scenarios.
 
 ## Current next action
-1. User reviews the Phase 2 diff, test results and this file.
-2. User grants or denies permission to commit (suggested message in the Phase 2 report; no push without separate permission).
-3. Plan Phase 3 explicitly before any further feature work.
+1. User reviews the consolidated completion report (13 sections), updated docs, design document and demo script.
+2. User grants or denies permission to commit (no push without separate permission).
+3. User records the demo video (`docs/submission/DEMO_SCRIPT.md`).
 
 ## Session log
 | Date | Phase | Outcome |
 |---|---|---|
 | 2026-12-27 | Baseline | User cloned and manually verified starter app, including take-off and landing for all four drones. |
 | 2026-12-27 | Phase 1 | Repository audit delivered and accepted; ADRs/planning docs committed by user at `1b489b0`. |
-| 2026-12-27 | Phase 2 | Incident foundation implemented and verified (71/71 tests, live API/socket checks, restart persistence). Uncommitted, awaiting review. |
+| 2026-12-27 | Phase 2 | Incident foundation implemented and verified (71/71 tests). Committed at `fa8020f`. |
+| 2026-12-27 | Phase 3 Blocks 1–2 | Freshness + presence correction, annotations and restricted areas; 97/97 tests; reported and approved. |
+| 2026-12-27 | Phase 3 Blocks 3–4 | Chat, observations with validated images, multi-drone video grid; 117/117 tests; 34/34 live checks; reported and approved. |
+| 2026-12-27 | Phase 3 Block 5 | Integration audit (11/11), full documentation refresh, design document and demo script, final regression green. Uncommitted, awaiting review. |
+| 2026-12-28 | Phase 6 | Independent QA system implemented (`qa/`: runner, Playwright executor, 18 oracles, exploratory/diagnostic agents, reporter) + ten default-OFF bug toggles. Blind evaluation: 24/24 bug runs detected, 0 false positives, recovery green, 117/117 product tests re-verified. Docs refreshed. Uncommitted, awaiting review. |
+| 2026-12-28 | Audit remediation | Pre-submission audit findings fixed: TS2345 at `socket/server.ts:155` (`presence-on-leave` → `presence-on-join`), explorer-prompt evidence paths redacted to neutral relative references (all 76 rebuilt prompts verified clean; historical prompt files untouched), docs corrected (typecheck claims, git/origin status, 16- vs 18-check final batches, README frontend server, "intended" heading). Typecheck exit 0, tests 117/117. Uncommitted. |

@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react';
+import { freshness } from '../incident/freshness';
+import { useNow } from '../hooks/useNow';
+import { socketClient, type SocketStatus } from '../socket/socket-client';
 import { useTelemetryStore } from '../store/telemetry.store';
 import { TESTIDS } from '../testids';
 
@@ -16,6 +20,10 @@ export function TelemetryPanel() {
   const selected = useTelemetryStore((s) => s.selectedDeviceId);
   const devices = useTelemetryStore((s) => s.devices);
   const data = useTelemetryStore((s) => s.data);
+  const receivedAt = useTelemetryStore((s) => s.receivedAt);
+  const now = useNow(1000);
+  const [socketStatus, setSocketStatus] = useState<SocketStatus>(socketClient.status);
+  useEffect(() => socketClient.onStatus(setSocketStatus), []);
 
   const device = devices.find((d) => d.id === selected);
   const droneId = device?.type === 'drone' ? device.id : device?.droneId;
@@ -25,6 +33,17 @@ export function TelemetryPanel() {
   const pos = drone?.global_position;
   const wind = dock?.weather.wind;
   const status = drone?.flight_status?.flight_status ?? 'unknown';
+
+  // Freshness of the selected drone's feed (Phase 3): heartbeat = connection status.
+  const stamps = droneId && receivedAt[droneId] ? Object.values(receivedAt[droneId]) : [];
+  const lastReceived = stamps.length > 0 ? Math.max(...stamps) : null;
+  const connection = freshness({
+    attribute: 'heartbeat',
+    lastReceivedAt: droneId ? receivedAt[droneId]?.heartbeat ?? null : null,
+    socketConnected: socketStatus === 'connected',
+    now,
+  });
+  const lastUpdate = lastReceived === null ? '—' : `${Math.max(0, (now - lastReceived) / 1000).toFixed(1)} s ago`;
 
   const rows: Array<{ label: string; value: string; testid: string }> = [
     { label: 'Battery', value: fmt(drone?.battery?.percent, '%', 0), testid: TESTIDS.telemetryBattery },
@@ -40,6 +59,8 @@ export function TelemetryPanel() {
       testid: TESTIDS.telemetryWind,
     },
     { label: 'Dist. from home', value: fmt(pos?.home_position.distance, 'm', 0), testid: TESTIDS.telemetryHomeDistance },
+    { label: 'Connection', value: connection, testid: TESTIDS.telemetryConnection },
+    { label: 'Last update', value: lastUpdate, testid: TESTIDS.telemetryLastUpdate },
   ];
 
   return (

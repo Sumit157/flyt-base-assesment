@@ -1,12 +1,32 @@
 import { Router } from 'express';
 import { FAULT_KINDS } from '@cockpit/protocol';
 import type { AddDroneRequest, Command, FaultKind, FaultRequest, SimControl, VideoControl } from '@cockpit/protocol';
+import { BUG_IDS, bugs } from './bugs.js';
 import type { FaultController } from './faults.js';
 import type { SimClient } from './sim-client.js';
 import type { VideoController } from './video.js';
 
 export function controlRouter(sim: SimClient, video: VideoController, faults: FaultController): Router {
   const r = Router();
+
+  // Product-defect toggles (blind QA evaluation). Deliberately not linked from the
+  // dashboard and not part of any product response — orchestrator traffic only.
+  r.get('/bug', (_req, res) => res.json({ active: bugs.list(), known: BUG_IDS }));
+
+  r.post('/bug', (req, res) => {
+    const id = req.body?.id;
+    if (typeof id !== 'string' || !BUG_IDS.includes(id as (typeof BUG_IDS)[number])) {
+      return res.status(400).json({ error: 'unknown bug id', known: BUG_IDS });
+    }
+    if (req.body?.on === false) bugs.disable(id as (typeof BUG_IDS)[number]);
+    else bugs.enable(id as (typeof BUG_IDS)[number]);
+    res.json({ active: bugs.list() });
+  });
+
+  r.delete('/bug', (_req, res) => {
+    bugs.clear();
+    res.json({ active: bugs.list() });
+  });
 
   const proxy = async (res: import('express').Response, fn: () => Promise<unknown>) => {
     try {

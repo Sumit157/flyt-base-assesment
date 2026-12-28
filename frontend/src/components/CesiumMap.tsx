@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Cesium from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
-import type { DeviceInfo } from '@cockpit/protocol';
+import type { Annotation, DeviceInfo } from '@cockpit/protocol';
 import { config, type MapTerrain, type MapTiles } from '../config';
 import { useTelemetryStore, type TelemetryState } from '../store/telemetry.store';
 import { TESTIDS } from '../testids';
@@ -11,6 +11,12 @@ const PAN_MIN_HEIGHT_M = 400;
 
 /* Cockpit palette (libs/shared/configs/colors.ts) */
 const COLOR_TRACK = Cesium.Color.fromCssColorString('#6D8AD3');
+
+/* Shared map annotations (Phase 3 Block 2). */
+const ANNOTATION_PREFIX = 'annotation:';
+const COLOR_MARKER = Cesium.Color.fromCssColorString('#E8B04B');
+const COLOR_RESTRICTED_FILL = Cesium.Color.fromCssColorString('#E5484D').withAlpha(0.18);
+const COLOR_RESTRICTED_LINE = Cesium.Color.fromCssColorString('#E5484D').withAlpha(0.9);
 
 /* Cockpit map assets (apps/cockpit/public/assets), copied into public/assets. */
 const DOCK_ICON = {
@@ -308,7 +314,74 @@ function syncEntities(
   }
 
   for (const entity of viewer.entities.values.slice()) {
-    if (!byId.has(ownerId(String(entity.id)))) viewer.entities.remove(entity);
+    const id = String(entity.id);
+    // Annotation entities are synced by their own effect (see syncAnnotations).
+    if (id.startsWith(ANNOTATION_PREFIX)) continue;
+    if (!byId.has(ownerId(id))) viewer.entities.remove(entity);
+  }
+
+  viewer.scene.requestRender();
+}
+
+/** Draws/updates/removes shared annotation entities; requestRenderMode needs the explicit requestRender. */
+function syncAnnotations(viewer: Cesium.Viewer, annotations: Annotation[]): void {
+  const keep = new Set<string>();
+  for (const a of annotations) {
+    const id = `${ANNOTATION_PREFIX}${a.id}`;
+    keep.add(id);
+    const entity = viewer.entities.getOrCreateEntity(id);
+    entity.position = new Cesium.ConstantPositionProperty(Cesium.Cartesian3.fromDegrees(a.lon, a.lat, 0));
+
+    if (a.kind === 'restricted') {
+      entity.point = undefined;
+      if (!entity.ellipse) {
+        entity.ellipse = new Cesium.EllipseGraphics({
+          material: COLOR_RESTRICTED_FILL,
+          outline: true,
+          outlineColor: COLOR_RESTRICTED_LINE,
+          outlineWidth: 2,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+        });
+      }
+      entity.ellipse.semiMajorAxis = new Cesium.ConstantProperty(a.radiusM);
+      entity.ellipse.semiMinorAxis = new Cesium.ConstantProperty(a.radiusM);
+    } else {
+      entity.ellipse = undefined;
+      if (!entity.point) {
+        entity.point = new Cesium.PointGraphics({
+          pixelSize: 14,
+          color: COLOR_MARKER,
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        });
+      }
+    }
+
+    // Kind never changes for an id (updates do not touch it), so the label is built once.
+    if (!entity.label) {
+      const restricted = a.kind === 'restricted';
+      entity.label = new Cesium.LabelGraphics({
+        text: a.label,
+        font: '12px Inter, sans-serif',
+        fillColor: Cesium.Color.WHITE,
+        showBackground: true,
+        backgroundColor: Cesium.Color.fromCssColorString('#1e1e20').withAlpha(0.8),
+        backgroundPadding: new Cesium.Cartesian2(6, 3),
+        horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+        verticalOrigin: restricted ? Cesium.VerticalOrigin.CENTER : Cesium.VerticalOrigin.BOTTOM,
+        pixelOffset: new Cesium.Cartesian2(0, restricted ? 0 : -16),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+      });
+    }
+    entity.label.text = new Cesium.ConstantProperty(a.label);
+  }
+
+  for (const entity of viewer.entities.values.slice()) {
+    const id = String(entity.id);
+    if (id.startsWith(ANNOTATION_PREFIX) && !keep.has(id)) viewer.entities.remove(entity);
   }
 
   viewer.scene.requestRender();
@@ -330,10 +403,25 @@ function setView(viewer: Cesium.Viewer, view: MapView): void {
   });
 }
 
-export function CesiumMap() {
+export interface CesiumMapProps {
+  /** Shared incident annotations (Block 2); the cockpit passes none. */
+  annotations?: Annotation[];
+  /** Placement mode: a map click reports lon/lat instead of selecting a device. */
+  placing?: boolean;
+  onMapClick?: (lon: number, lat: number) => void;
+}
+
+export function CesiumMap({ annotations = [], placing = false, onMapClick }: CesiumMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
   const [view, setViewState] = useState<MapView>('3d');
+  // The mount-once effect below reads the latest props through these.
+  const placingRef = useRef(placing);
+  placingRef.current = placing;
+  const mapClickRef = useRef(onMapClick);
+  mapClickRef.current = onMapClick;
+  const annotationsRef = useRef(annotations);
+  annotationsRef.current = annotations;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -341,6 +429,8 @@ export function CesiumMap() {
 
     const viewer = new Cesium.Viewer(container, viewerOptions());
     viewerRef.current = viewer;
+    // QA test hook: lets the black-box suite read rendered entity positions from the map.
+    (window as unknown as { __mapViewer?: Cesium.Viewer }).__mapViewer = viewer;
     tuneScene(viewer);
     void applyTerrain(viewer, config.mapTerrain);
     const ground = new Map<string, number>();
@@ -349,6 +439,14 @@ export function CesiumMap() {
 
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
     handler.setInputAction((movement: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
+      if (placingRef.current) {
+        const cartesian = viewer.camera.pickEllipsoid(movement.position, viewer.scene.globe.ellipsoid);
+        if (cartesian) {
+          const c = Cesium.Cartographic.fromCartesian(cartesian);
+          mapClickRef.current?.(Cesium.Math.toDegrees(c.longitude), Cesium.Math.toDegrees(c.latitude));
+        }
+        return;
+      }
       const picked = viewer.scene.pick(movement.position);
       const entityId = picked?.id instanceof Cesium.Entity ? String(picked.id.id) : null;
       if (!entityId) return;
@@ -359,6 +457,7 @@ export function CesiumMap() {
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
     syncEntities(viewer, useTelemetryStore.getState(), flownHome, ground);
+    syncAnnotations(viewer, annotationsRef.current);
     const unsubscribe = useTelemetryStore.subscribe((state) => {
       syncEntities(viewer, state, flownHome, ground);
       panToDevice(viewer, state, lastPanSeq, ground);
@@ -368,9 +467,16 @@ export function CesiumMap() {
       unsubscribe();
       handler.destroy();
       viewerRef.current = null;
+      delete (window as unknown as { __mapViewer?: Cesium.Viewer }).__mapViewer;
       viewer.destroy();
     };
   }, []);
+
+  // Annotations change independently of the mount-once viewer setup.
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (viewer) syncAnnotations(viewer, annotations);
+  }, [annotations]);
 
   const choose = (next: MapView) => {
     const viewer = viewerRef.current;

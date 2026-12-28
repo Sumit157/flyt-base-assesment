@@ -2,6 +2,10 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, trunc
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type {
+  Annotation,
+  AnnotationCreatedPayload,
+  AnnotationDeletedPayload,
+  AnnotationUpdatedPayload,
   Incident,
   IncidentCreatedPayload,
   IncidentEndedPayload,
@@ -10,10 +14,13 @@ import type {
   Invite,
   InviteCreatedPayload,
   InviteRevokedPayload,
+  MessageSentPayload,
+  ObservationCreatedPayload,
   Participant,
   ParticipantJoinedPayload,
   ParticipantLeftPayload,
 } from '@cockpit/protocol';
+import { bugs } from '../control/bugs.js';
 
 /** Thrown when appending to an incident that has ended (store-level guard, ADR-001). */
 export class IncidentClosedError extends Error {
@@ -34,6 +41,8 @@ export interface IncidentState {
   incident: Incident;
   participants: Map<string, StoredParticipant>;
   invites: Map<string, StoredInvite>;
+  /** Materialised annotation state (Block 2); events remain the source of truth. */
+  annotations: Map<string, Annotation>;
   lastSequence: number;
 }
 
@@ -54,6 +63,11 @@ type PayloadByType = {
   'invite.created': InviteCreatedPayload;
   'invite.revoked': InviteRevokedPayload;
   'incident.ended': IncidentEndedPayload;
+  'annotation.created': AnnotationCreatedPayload;
+  'annotation.updated': AnnotationUpdatedPayload;
+  'annotation.deleted': AnnotationDeletedPayload;
+  'message.sent': MessageSentPayload;
+  'observation.created': ObservationCreatedPayload;
 };
 
 export type AppendInput = {
@@ -69,6 +83,8 @@ export type AppendInput = {
 export interface EventStore {
   append(input: AppendInput): IncidentEvent;
   state(incidentId: string): IncidentState | undefined;
+  /** Events with sequence > afterSeq, in order (annotation/chat/observation gap recovery). */
+  events(incidentId: string, afterSeq?: number): IncidentEvent[];
   /** Active session by credential hash, any incident (socket handshake + REST auth). */
   findSession(sessionHash: string): SessionRef | undefined;
   findInvite(tokenHash: string): InviteRef | undefined;
@@ -77,6 +93,9 @@ export interface EventStore {
 
 export class JsonlEventStore implements EventStore {
   private states = new Map<string, IncidentState>();
+  // shortcut: full event logs kept in memory only for `events()` gap reads —
+  // replay re-reads the JSONL files, so a restart rebuilds them from disk.
+  private logs = new Map<string, IncidentEvent[]>();
   private sessionIndex = new Map<string, SessionRef>();
   private inviteIndex = new Map<string, InviteRef>();
   private requestIndex = new Map<string, SessionRef>();
@@ -112,6 +131,10 @@ export class JsonlEventStore implements EventStore {
     // by the page cache; add a write queue + fsync if Phase 3 event volume ever grows.
     appendFileSync(join(dir, 'events.jsonl'), `${JSON.stringify(ev)}\n`);
 
+    const log = this.logs.get(input.incidentId);
+    if (log) log.push(ev);
+    else this.logs.set(input.incidentId, [ev]);
+
     const state = this.applyEvent(existing ?? null, ev);
     if (!existing) this.states.set(ev.incidentId, state);
     return ev;
@@ -119,6 +142,10 @@ export class JsonlEventStore implements EventStore {
 
   state(incidentId: string): IncidentState | undefined {
     return this.states.get(incidentId);
+  }
+
+  events(incidentId: string, afterSeq = 0): IncidentEvent[] {
+    return (this.logs.get(incidentId) ?? []).filter((e) => e.sequence > afterSeq);
   }
 
   findSession(sessionHash: string): SessionRef | undefined {
@@ -172,6 +199,9 @@ export class JsonlEventStore implements EventStore {
         if (ev.sequence !== expected) {
           throw new Error(`sequence gap in ${file} at line ${i + 1}: expected ${expected}, got ${ev.sequence}`);
         }
+        const log = this.logs.get(dir);
+        if (log) log.push(ev);
+        else this.logs.set(dir, [ev]);
         const next = this.applyEvent(current ?? null, ev);
         if (!current) this.states.set(dir, next);
       }
@@ -194,6 +224,7 @@ export class JsonlEventStore implements EventStore {
         },
         participants: new Map(),
         invites: new Map(),
+        annotations: new Map(),
         lastSequence: ev.sequence,
       };
       created.participants.set(p.owner.participantId, {
@@ -256,9 +287,22 @@ export class JsonlEventStore implements EventStore {
       case 'incident.ended': {
         state.incident.status = 'closed';
         state.incident.endedAt = occurredAt;
-        for (const participant of state.participants.values()) {
-          this.sessionIndex.delete(participant.sessionHash);
+        // Closure revokes every session (ADR-002/004); the QA defect toggle skips it.
+        if (!bugs.on('closed-writable')) {
+          for (const participant of state.participants.values()) {
+            this.sessionIndex.delete(participant.sessionHash);
+          }
         }
+        break;
+      }
+      case 'annotation.created':
+      case 'annotation.updated': {
+        const a = ev.payload.annotation;
+        state.annotations.set(a.id, a);
+        break;
+      }
+      case 'annotation.deleted': {
+        state.annotations.delete(ev.payload.id);
         break;
       }
     }

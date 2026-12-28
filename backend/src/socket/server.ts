@@ -1,7 +1,8 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
 import { CLIENT_EVENTS, INCIDENT_SOCKET_EVENTS, SIM_EVENTS } from '@cockpit/protocol';
-import type { Command, CommandAck, IncidentStateEvent, PublishMessage } from '@cockpit/protocol';
+import type { AnnotationChangedEvent, Command, CommandAck, CommunicationEvent, IncidentStateEvent, PublishMessage, VideoPayload } from '@cockpit/protocol';
+import { bugs } from '../control/bugs.js';
 import type { RetainedStore } from './retained.js';
 import type { FaultController } from '../control/faults.js';
 
@@ -32,6 +33,8 @@ export interface SocketHub {
   kickSimulator: () => void;
   broadcastIncidentState: (incidentId: string) => void;
   broadcastIncidentEnded: (incidentId: string, endedAt: string) => void;
+  broadcastAnnotation: (incidentId: string, event: AnnotationChangedEvent) => void;
+  broadcastCommunication: (incidentId: string, event: CommunicationEvent) => void;
 }
 
 export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHub {
@@ -41,11 +44,39 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
   const faults = () => deps.faults?.();
   const incidentRoom = (incidentId: string) => `incident:${incidentId}`;
 
+  // Derived from live sockets at emit time (no bookkeeping to drift out of sync).
+  const broadcastPresence = (incidentId: string) => {
+    // Roster is the source of truth: a participant who left via REST must not show as
+    // online even while their socket stays connected (Phase 3 Block 1 correction).
+    const view = deps.incidents?.()?.view(incidentId);
+    const active = view ? new Set(view.participants.filter((p) => !p.leftAt).map((p) => p.id)) : null;
+    const ids = new Set<string>();
+    for (const s of io.of('/').sockets.values()) {
+      if (
+        s.data.incidentId === incidentId &&
+        typeof s.data.participantId === 'string' &&
+        (!active || active.has(s.data.participantId))
+      ) {
+        ids.add(s.data.participantId);
+      }
+    }
+    io.of('/').to(incidentRoom(incidentId)).emit(INCIDENT_SOCKET_EVENTS.PRESENCE, {
+      incidentId,
+      participantIds: [...ids],
+    });
+  };
+
   const publish = (msg: PublishMessage) => {
     const f = faults();
     if (f?.shouldDrop(msg.topic)) return;
-    if (!msg.topic.endsWith('/alerts')) deps.retained.set(msg.topic, msg.payload);
-    const emit = () => io.of('/').to(msg.topic).emit(msg.topic, msg.payload);
+    // QA defect toggles (default OFF): silently discard one attribute, or lie about video.
+    if (bugs.on('battery-drop') && msg.topic.endsWith('/battery')) return;
+    let payload = msg.payload;
+    if (bugs.on('video-says-off') && msg.topic.endsWith('/video') && (payload as VideoPayload)?.enabled) {
+      payload = { enabled: false, url: null } satisfies VideoPayload;
+    }
+    if (!msg.topic.endsWith('/alerts')) deps.retained.set(msg.topic, payload);
+    const emit = () => io.of('/').to(msg.topic).emit(msg.topic, payload);
     const delay = f?.delayFor() ?? 0;
     if (delay > 0) setTimeout(emit, delay);
     else emit();
@@ -73,6 +104,9 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
       socket.join(incidentRoom(incidentId));
       const view = deps.incidents?.()?.view(incidentId);
       if (view) socket.emit(INCIDENT_SOCKET_EVENTS.STATE, view);
+      // A newly connected participant must be announced as online to the room.
+      if (!bugs.on('presence-on-join')) broadcastPresence(incidentId);
+      socket.on('disconnect', () => broadcastPresence(incidentId));
     }
 
     socket.on(CLIENT_EVENTS.SUBSCRIBE, ({ topic }: { topic: string }) => {
@@ -117,12 +151,36 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
     broadcastIncidentState: (incidentId: string) => {
       const view = deps.incidents?.()?.view(incidentId);
       if (view) io.of('/').to(incidentRoom(incidentId)).emit(INCIDENT_SOCKET_EVENTS.STATE, view);
+      // Any roster change (join/leave/end) also refreshes presence for the room.
+      if (!bugs.on('presence-on-join')) broadcastPresence(incidentId);
     },
     broadcastIncidentEnded: (incidentId: string, endedAt: string) => {
       const room = incidentRoom(incidentId);
       io.of('/').to(room).emit(INCIDENT_SOCKET_EVENTS.ENDED, { incidentId, endedAt });
       // Sessions are already invalid; drop room membership so no further state reaches them.
       for (const s of io.of('/').sockets.values()) s.leave(room);
+    },
+    broadcastAnnotation: (incidentId: string, event: AnnotationChangedEvent) => {
+      const wire = bugs.on('live-seq-regression') ? { ...event, sequence: Math.max(0, event.sequence - 1) } : event;
+      const target = bugs.on('collab-cross-incident') ? io.of('/') : io.of('/').to(incidentRoom(incidentId));
+      target.emit(INCIDENT_SOCKET_EVENTS.ANNOTATION_CHANGED, wire);
+    },
+    broadcastCommunication: (incidentId: string, event: CommunicationEvent) => {
+      const name =
+        event.type === 'message.sent'
+          ? INCIDENT_SOCKET_EVENTS.MESSAGE_CHANGED
+          : INCIDENT_SOCKET_EVENTS.OBSERVATION_CHANGED;
+      const wire = bugs.on('live-seq-regression') ? { ...event, sequence: Math.max(0, event.sequence - 1) } : event;
+      if (bugs.on('collab-cross-incident')) return void io.of('/').emit(name, wire);
+      if (bugs.on('chat-to-sender-only')) {
+        const authorId =
+          event.type === 'message.sent' ? event.payload.message.authorId : event.payload.observation.authorId;
+        for (const s of io.of('/').sockets.values()) {
+          if (s.data.incidentId === incidentId && s.data.participantId === authorId) s.emit(name, wire);
+        }
+        return;
+      }
+      io.of('/').to(incidentRoom(incidentId)).emit(name, wire);
     },
   };
 }

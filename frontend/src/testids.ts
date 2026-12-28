@@ -13,6 +13,8 @@ export const TESTIDS = {
   telemetryWind: 'telemetry-wind',
   telemetryHomeDistance: 'telemetry-home-distance',
   telemetryHeading: 'telemetry-heading',
+  telemetryConnection: 'telemetry-connection',
+  telemetryLastUpdate: 'telemetry-last-update',
   statusFlight: 'status-flight',
   videoPlayer: 'video-player',
   videoState: 'video-state',
@@ -20,3 +22,5 @@ export const TESTIDS = {
 } as const;
 
 export const deviceRowTestId = (id: string) => `device-row-${id}`;
+export const videoTileTestId = (id: string) => `video-tile-${id}`;
+export const videoStateTestId = (id: string) => `video-state-${id}`;

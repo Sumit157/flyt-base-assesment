@@ -8,17 +8,24 @@
 5. Frontend state store applies updates.
 6. Cockpit renders telemetry, tracks, map markers and video.
 
-## Target incident-scoped flow
-- Browser joins with an incident-scoped invitation.
-- Backend validates invite and incident status.
-- Backend creates participant session and joins the authorised Socket.IO room.
-- Presence/location, chat, observations and annotations are accepted only for that incident.
-- Simulator telemetry is associated with the incident's connected drone set.
-- Backend timestamps accepted events and assigns an increasing sequence within the incident.
-- Subscribers receive live events; history readers can request a bounded replay/catch-up.
-- Closing an incident revokes live access and freezes its record.
+## As-built incident-scoped flow (Phase 2–3, implemented)
+1. Owner creates an incident (`POST /api/incidents`); backend appends `incident.created`.
+2. Owner creates an invite (`POST …/invites` → `incident.invite_created`); joiner exchanges
+   the code at `POST /api/incidents/join` → `participant.joined` + an opaque session credential.
+3. Frontend opens Socket.IO with `incident_token`; a valid handshake joins room
+   `incident:{id}`; invalid/expired tokens get `connect_error`.
+4. Writes (`POST/PATCH/DELETE` on messages, observations, annotations, invites, leave, end)
+   require an active membership and an open incident; `requestId` makes retries idempotent.
+5. Every accepted write appends one JSONL line with a server `sequence` and `occurredAt`,
+   then broadcasts `message:changed` / `observation:changed` / `annotation:changed` /
+   `incident:state` to that room only.
+6. Clients read history with `GET …?after=<seq>` and refill any gap after reconnect
+   (`useIncidentFeed`/`useAnnotations` → `feed.ts` reducer, which ignores replayed sequences).
+7. Telemetry still flows starter-style: simulator → backend retain/fan-out → any subscriber;
+   freshness is evaluated on the client from local receipt times.
+8. Ending the incident revokes every session and invite (`incident.ended`) and freezes the JSONL record.
 
-## Event envelope proposal (not an existing contract)
+## Event envelope (implemented contract — `IncidentEvent` in `protocol/src/index.ts`)
 ```ts
 type IncidentEvent<T> = {
   incidentId: string;
@@ -46,4 +53,7 @@ type IncidentEvent<T> = {
 - Evaluate freshness per field/source, not only with one global drone flag.
 - Missing fields are `Unavailable`, not zero.
 - Connection loss is `Disconnected`; elapsed update age can become `Delayed` or `Stale`.
-- Final thresholds must be justified against simulator cadence and documented centrally.
+- Thresholds are justified against simulator cadence and documented centrally in
+  `FRESHNESS_THRESHOLDS` (`protocol/src/index.ts`, decision D4/D-006): Live ≤ 2× nominal
+  interval, Delayed ≤ 10 s, Stale ≤ 60 s, then Disconnected; `unavailable` when a field was
+  never received or the stream is off.

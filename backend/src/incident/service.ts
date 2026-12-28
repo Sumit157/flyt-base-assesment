@@ -1,12 +1,24 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { INCIDENT_ERRORS } from '@cockpit/protocol';
+import { ANNOTATION_LIMITS, COMMUNICATION_LIMITS, INCIDENT_ERRORS } from '@cockpit/protocol';
+import { bugs } from '../control/bugs.js';
 import type {
+  Annotation,
+  AnnotationEvent,
+  AnnotationKind,
+  AnnotationListResponse,
+  CommunicationEvent,
+  CommunicationEventType,
+  CreateAnnotationRequest,
   CreateIncidentRequest,
   CreateIncidentResponse,
   CreateInviteRequest,
   CreateInviteResponse,
+  CreateObservationRequest,
+  EventListResponse,
   Incident,
   IncidentErrorCode,
+  IncidentMessage,
+  IncidentObservation,
   IncidentStateEvent,
   IncidentView,
   JoinIncidentRequest,
@@ -15,8 +27,10 @@ import type {
   Participant,
   ParticipantRole,
   Invite,
+  SendMessageRequest,
+  UpdateAnnotationRequest,
 } from '@cockpit/protocol';
-import type { EventStore, SessionRef, StoredInvite, StoredParticipant } from './store.js';
+import type { EventStore, IncidentState, SessionRef, StoredInvite, StoredParticipant } from './store.js';
 
 export class HttpError extends Error {
   constructor(
@@ -52,6 +66,68 @@ function publicInvite(i: StoredInvite): Invite {
   return rest;
 }
 
+interface AnnotationFields {
+  label: string;
+  lon: number;
+  lat: number;
+  radiusM: number;
+}
+
+/** Validates a complete annotation field set; 400 on any bad value. */
+function sanitizeAnnotation(kind: AnnotationKind, fields: AnnotationFields): AnnotationFields {
+  const label = typeof fields.label === 'string' ? fields.label.trim() : '';
+  if (!label || label.length > ANNOTATION_LIMITS.labelMax) {
+    throw new HttpError(400, INCIDENT_ERRORS.INVALID_ANNOTATION);
+  }
+  const { lon, lat, radiusM } = fields;
+  if (!Number.isFinite(lon) || lon < -180 || lon > 180 || !Number.isFinite(lat) || lat < -90 || lat > 90) {
+    throw new HttpError(400, INCIDENT_ERRORS.INVALID_ANNOTATION);
+  }
+  // Markers are points: any supplied radius is forced to 0.
+  if (kind === 'restricted') {
+    if (!Number.isFinite(radiusM) || radiusM < ANNOTATION_LIMITS.radiusMinM || radiusM > ANNOTATION_LIMITS.radiusMaxM) {
+      throw new HttpError(400, INCIDENT_ERRORS.INVALID_ANNOTATION);
+    }
+    return { label, lon, lat, radiusM };
+  }
+  return { label, lon, lat, radiusM: 0 };
+}
+
+function isAnnotationKind(value: unknown): value is AnnotationKind {
+  return value === 'marker' || value === 'restricted';
+}
+
+/** Trimmed text within `max`; empty only where the caller allows it (image-only observations). */
+function sanitizeText(value: unknown, max: number, allowEmpty = false): string {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if ((!text && !allowEmpty) || text.length > max) throw new HttpError(400, INCIDENT_ERRORS.INVALID_REQUEST);
+  return text;
+}
+
+/**
+ * Accepts only well-formed `data:<mime>;base64,...` URLs of an allowed image type whose
+ * decoded size fits the 700 KB limit — the backend never trusts the client's own checks.
+ */
+function sanitizeImages(value: unknown): string[] {
+  if (value === undefined || value === null) return [];
+  const allowed: readonly string[] = COMMUNICATION_LIMITS.imageMimeTypes;
+  if (!Array.isArray(value) || value.length > COMMUNICATION_LIMITS.imageMaxCount) {
+    throw new HttpError(400, INCIDENT_ERRORS.INVALID_IMAGE);
+  }
+  return value.map((raw) => {
+    const match = typeof raw === 'string' ? /^data:([^;,]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(raw) : null;
+    const mime = match?.[1]?.toLowerCase() ?? '';
+    if (!match || !allowed.includes(mime)) throw new HttpError(400, INCIDENT_ERRORS.INVALID_IMAGE);
+    const payload = match[2];
+    const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0;
+    const decodedBytes = (payload.length / 4) * 3 - padding;
+    if (!bugs.on('image-size-unchecked') && decodedBytes > COMMUNICATION_LIMITS.imageMaxBytes) {
+      throw new HttpError(400, INCIDENT_ERRORS.INVALID_IMAGE);
+    }
+    return raw as string;
+  });
+}
+
 export interface IncidentServiceOptions {
   store: EventStore;
   now?: () => number;
@@ -60,6 +136,10 @@ export interface IncidentServiceOptions {
   onChange?: (incidentId: string) => void;
   /** Called after `incident.ended` so the hub can broadcast and clear the room. */
   onEnded?: (incidentId: string, endedAt: string) => void;
+  /** Called after an annotation event so the hub can broadcast `annotation:changed`. */
+  onAnnotation?: (incidentId: string, event: AnnotationEvent) => void;
+  /** Called after a chat/observation event so the hub can broadcast it to the room. */
+  onCommunication?: (incidentId: string, event: CommunicationEvent) => void;
 }
 
 export class IncidentService {
@@ -68,6 +148,8 @@ export class IncidentService {
   private readonly inviteTtlSeconds: number;
   private readonly onChange?: (incidentId: string) => void;
   private readonly onEnded?: (incidentId: string, endedAt: string) => void;
+  private readonly onAnnotation?: (incidentId: string, event: AnnotationEvent) => void;
+  private readonly onCommunication?: (incidentId: string, event: CommunicationEvent) => void;
 
   constructor(opts: IncidentServiceOptions) {
     this.store = opts.store;
@@ -75,6 +157,8 @@ export class IncidentService {
     this.inviteTtlSeconds = opts.inviteTtlSeconds ?? 24 * 3600;
     this.onChange = opts.onChange;
     this.onEnded = opts.onEnded;
+    this.onAnnotation = opts.onAnnotation;
+    this.onCommunication = opts.onCommunication;
   }
 
   // --- Lifecycle ---------------------------------------------------------
@@ -245,6 +329,234 @@ export class IncidentService {
       payload: { inviteId, reason: 'owner_revoked' },
       actorId: participantId,
     });
+  }
+
+  // --- Map annotations (Phase 3, Block 2) --------------------------------
+
+  listAnnotations(incidentId: string, participantId: string, afterSeq = 0): AnnotationListResponse {
+    const state = this.mustState(incidentId);
+    this.requireMember(state, participantId);
+    const events = this.store
+      .events(incidentId, afterSeq)
+      .filter((e): e is AnnotationEvent => e.type.startsWith('annotation.'));
+    return { events, lastSequence: state.lastSequence };
+  }
+
+  createAnnotation(incidentId: string, participantId: string, body: Partial<CreateAnnotationRequest>): Annotation {
+    const state = this.mustState(incidentId);
+    const participant = this.requireMember(state, participantId);
+    if (state.incident.status !== 'open') throw new HttpError(403, INCIDENT_ERRORS.INCIDENT_CLOSED);
+    const kind = body?.kind;
+    if (!isAnnotationKind(kind)) throw new HttpError(400, INCIDENT_ERRORS.INVALID_ANNOTATION);
+    // Role gate: only owners and operators may draw restricted areas (markers are open to all).
+    if (
+      !bugs.on('restricted-any-role') &&
+      kind === 'restricted' &&
+      participant.role !== 'owner' &&
+      participant.role !== 'operator'
+    ) {
+      throw new HttpError(403, INCIDENT_ERRORS.FORBIDDEN);
+    }
+    const fields = sanitizeAnnotation(kind, {
+      label: typeof body?.label === 'string' ? body.label : '',
+      lon: Number(body?.lon),
+      lat: Number(body?.lat),
+      radiusM: Number(body?.radiusM),
+    });
+
+    const requestId = typeof body?.requestId === 'string' ? body.requestId : '';
+    if (requestId) {
+      // Idempotency: a retried create returns the original annotation, never a second one.
+      const existing = this.store
+        .events(incidentId)
+        .find((e) => e.type === 'annotation.created' && e.payload.requestId === requestId);
+      if (existing && existing.type === 'annotation.created') return existing.payload.annotation;
+    }
+
+    const annotation: Annotation = {
+      id: randomUUID(),
+      incidentId,
+      authorId: participantId,
+      authorName: participant.displayName,
+      kind,
+      ...fields,
+      createdAt: new Date(this.now()).toISOString(),
+    };
+    const ev = this.store.append({
+      incidentId,
+      type: 'annotation.created',
+      payload: { requestId, annotation },
+      actorId: participantId,
+    });
+    this.onAnnotation?.(incidentId, ev as AnnotationEvent);
+    return annotation;
+  }
+
+  updateAnnotation(
+    incidentId: string,
+    participantId: string,
+    annotationId: string,
+    body: Partial<UpdateAnnotationRequest>,
+  ): Annotation {
+    const state = this.mustState(incidentId);
+    this.requireMember(state, participantId);
+    if (state.incident.status !== 'open') throw new HttpError(403, INCIDENT_ERRORS.INCIDENT_CLOSED);
+    const existing = state.annotations.get(annotationId);
+    if (!existing) throw new HttpError(404, INCIDENT_ERRORS.NOT_FOUND);
+    this.requireAnnotationEditor(state, existing, participantId);
+
+    const fields = sanitizeAnnotation(existing.kind, {
+      label: body?.label !== undefined ? String(body.label) : existing.label,
+      lon: body?.lon !== undefined ? Number(body.lon) : existing.lon,
+      lat: body?.lat !== undefined ? Number(body.lat) : existing.lat,
+      radiusM: body?.radiusM !== undefined ? Number(body.radiusM) : existing.radiusM,
+    });
+    const annotation: Annotation = { ...existing, ...fields };
+    const ev = this.store.append({
+      incidentId,
+      type: 'annotation.updated',
+      payload: { annotation },
+      actorId: participantId,
+    });
+    this.onAnnotation?.(incidentId, ev as AnnotationEvent);
+    return annotation;
+  }
+
+  deleteAnnotation(incidentId: string, participantId: string, annotationId: string): { id: string } {
+    const state = this.mustState(incidentId);
+    this.requireMember(state, participantId);
+    if (state.incident.status !== 'open') throw new HttpError(403, INCIDENT_ERRORS.INCIDENT_CLOSED);
+    const existing = state.annotations.get(annotationId);
+    if (!existing) throw new HttpError(404, INCIDENT_ERRORS.NOT_FOUND);
+    this.requireAnnotationEditor(state, existing, participantId);
+
+    const ev = this.store.append({
+      incidentId,
+      type: 'annotation.deleted',
+      payload: { id: annotationId },
+      actorId: participantId,
+    });
+    this.onAnnotation?.(incidentId, ev as AnnotationEvent);
+    return { id: annotationId };
+  }
+
+  /** Authors may edit their own annotation; the owner may edit any (approved permission design). */
+  private requireAnnotationEditor(state: IncidentState, annotation: Annotation, participantId: string): void {
+    if (annotation.authorId !== participantId && state.incident.ownerParticipantId !== participantId) {
+      throw new HttpError(403, INCIDENT_ERRORS.FORBIDDEN);
+    }
+  }
+
+  /** Active member of the incident; unknown or departed sessions are 401. */
+  private requireMember(state: IncidentState, participantId: string): StoredParticipant {
+    const participant = state.participants.get(participantId);
+    if (!participant || participant.leftAt) throw new HttpError(401, INCIDENT_ERRORS.UNAUTHORIZED);
+    return participant;
+  }
+
+  // --- Chat & observations (Phase 3, Block 3) ----------------------------
+
+  listMessages(incidentId: string, participantId: string, afterSeq = 0): EventListResponse {
+    return this.listCommunication(incidentId, participantId, afterSeq, 'message.sent');
+  }
+
+  listObservations(incidentId: string, participantId: string, afterSeq = 0): EventListResponse {
+    return this.listCommunication(incidentId, participantId, afterSeq, 'observation.created');
+  }
+
+  sendMessage(incidentId: string, participantId: string, body: Partial<SendMessageRequest>): IncidentMessage {
+    const state = this.mustState(incidentId);
+    const participant = this.requireMember(state, participantId);
+    if (!bugs.on('closed-writable') && state.incident.status !== 'open') {
+      throw new HttpError(403, INCIDENT_ERRORS.INCIDENT_CLOSED);
+    }
+    const text = sanitizeText(body?.text, COMMUNICATION_LIMITS.messageMax);
+    const requestId = requireString(body?.requestId);
+
+    const existing = this.findRequested(incidentId, 'message.sent', requestId);
+    if (existing?.type === 'message.sent') return existing.payload.message; // retry → same message
+
+    const message: IncidentMessage = {
+      id: randomUUID(),
+      incidentId,
+      authorId: participantId,
+      authorName: participant.displayName,
+      text,
+      createdAt: new Date(this.now()).toISOString(),
+    };
+    const ev = this.store.append({
+      incidentId,
+      type: 'message.sent',
+      payload: { requestId, message },
+      actorId: participantId,
+    });
+    this.onCommunication?.(incidentId, ev as CommunicationEvent);
+    return message;
+  }
+
+  createObservation(
+    incidentId: string,
+    participantId: string,
+    body: Partial<CreateObservationRequest>,
+  ): IncidentObservation {
+    const state = this.mustState(incidentId);
+    const participant = this.requireMember(state, participantId);
+    if (!bugs.on('closed-writable') && state.incident.status !== 'open') {
+      throw new HttpError(403, INCIDENT_ERRORS.INCIDENT_CLOSED);
+    }
+    const images = sanitizeImages(body?.images);
+    const text = sanitizeText(body?.text, COMMUNICATION_LIMITS.observationTextMax, true);
+    if (!text && images.length === 0) throw new HttpError(400, INCIDENT_ERRORS.INVALID_REQUEST);
+    const requestId = requireString(body?.requestId);
+
+    const existing = this.findRequested(incidentId, 'observation.created', requestId);
+    if (existing?.type === 'observation.created') return existing.payload.observation; // retry → same one
+
+    const observation: IncidentObservation = {
+      id: randomUUID(),
+      incidentId,
+      authorId: participantId,
+      authorName: participant.displayName,
+      text,
+      images,
+      createdAt: new Date(this.now()).toISOString(),
+    };
+    const ev = this.store.append({
+      incidentId,
+      type: 'observation.created',
+      payload: { requestId, observation },
+      actorId: participantId,
+    });
+    this.onCommunication?.(incidentId, ev as CommunicationEvent);
+    return observation;
+  }
+
+  /** One feed per entity kind, ordered by the store's gapless sequence. */
+  private listCommunication(
+    incidentId: string,
+    participantId: string,
+    afterSeq: number,
+    type: CommunicationEventType,
+  ): EventListResponse {
+    const state = this.mustState(incidentId);
+    this.requireMember(state, participantId);
+    const events = this.store.events(incidentId, afterSeq).filter((e) => e.type === type);
+    // QA defect: a gap fetch silently drops the newest event while still reporting the
+    // full cursor, so the client believes it is caught up (default OFF).
+    if (bugs.on('gap-loses-latest') && afterSeq > 0 && events.length > 0) {
+      return { events: events.slice(0, -1), lastSequence: state.lastSequence };
+    }
+    return { events, lastSequence: state.lastSequence };
+  }
+
+  /** Idempotency: a retried create with the same requestId resolves to its original event. */
+  private findRequested(incidentId: string, type: CommunicationEventType, requestId: string): CommunicationEvent | undefined {
+    return this.store
+      .events(incidentId)
+      .find(
+        (e): e is CommunicationEvent =>
+          e.type === type && (e.payload as { requestId?: string }).requestId === requestId,
+      );
   }
 
   // --- Reads -------------------------------------------------------------

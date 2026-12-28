@@ -1,25 +1,35 @@
 # Injected Bug Registry
 
-Bugs must be realistic, independently switchable and reversible. This registry is for the project owner/developer and injector, not the blind QA agent. Do not expose this file or injector configuration to the tester at runtime.
+> **STATUS: all ten product-bug toggles implemented and evaluated (28 Dec 2026).** This
+> registry is **private during blind runs**: it is never passed to the scenario runner,
+> browser executor, exploratory agent or diagnostic agent, and no route, log line, env var
+> or UI element exposes which toggle is active. Only `qa/src/orchestrator.js` /
+> `run-matrix.js` read the bug ids, through `POST /api/control/bug`.
+>
+> This is unrelated to the **environmental** fault surface (`POST /api/control/fault`:
+> socket-kick/refuse/delay/drop, sim-offline, video-freeze/stutter/degrade/flicker), which
+> the QA system treats as environment, not product defect (oracle O13).
 
-| Bug ID | Candidate defect | User impact | Observable evidence | QA oracle | Status |
+Bugs are realistic, independently switchable and reversible. Every toggle defaults **OFF**
+(in-memory; a backend restart clears it), and the orchestrator clears all toggles after
+each run, so the shipped product behaves exactly as before with none active.
+
+| Bug ID (toggle) | Defect | User impact | Observable evidence (private) | QA oracle that catches it | Status |
 |---|---|---|---|---|---|
-| BUG-001 | Double-click Join creates duplicate participant | Confusing roster/presence | Same session appears twice | Presence/idempotency | Planned |
-| BUG-002 | Drone telemetry routed to wrong drone | Incorrect operational decisions | Selected drone displays another drone's values | Telemetry attribution | Planned |
-| BUG-003 | Stale GPS remains labelled Live | User trusts old position | Timestamp exceeds threshold but badge says Live | Freshness | Planned |
-| BUG-004 | Frozen video remains labelled Live | User believes view is current | Frames do not progress while UI says Live | Video progression | Planned |
-| BUG-005 | Chat event dropped for one participant | Team misses information | Sender sees message, recipient does not | Collaboration | Planned |
-| BUG-006 | Annotation duplicated on reconnect | Map becomes misleading | Same annotation appears twice | Event deduplication | Planned |
-| BUG-007 | Closed incident still accepts live writes | Closed record can be altered | New event appears after closure | Authorization/history | Planned |
-| BUG-008 | Cross-incident data leak | Sensitive information exposed | Participant A can read incident B | Access control | Planned |
-| BUG-009 | Reconnect replays an action twice | Duplicate operational event | Same action/event represented twice | Idempotency/replay | Planned |
-| BUG-010 | Event history order/timestamp incorrect | Review record unreliable | Sequence contradicts accepted server order | Audit integrity | Planned |
+| `presence-on-join` | A participant who joins never gets a presence announcement to others | Roster shows the new participant offline; team thinks nobody joined | Join via REST+socket; other participant's roster has no `online` event | O2b-join-presence, UI2-presence | Injected + detected |
+| `chat-to-sender-only` | Collaboration events are delivered only to their author's socket | Recipient never sees the message; sender sees it (so the UI looks fine to them) | Guest sends; owner's `.chat-text` never shows the marker; O6 delivery check fails | O6-collab-delivery, UI3-chat-cross-browser | Injected + detected |
+| `collab-cross-incident` | Collaboration events are broadcast to the whole namespace instead of the incident room | Cross-incident information leak | Participant in incident B receives incident A's message/observation | O10-cross-incident-isolation | Injected + detected |
+| `live-seq-regression` | Wire sequence is one behind the stored sequence | Client drops live events as out-of-order; gaps appear in the feed | Published `sequence` < previously seen; O6 wire-sequence fails | O6-wire-sequence, UI3-chat-cross-browser | Injected + detected |
+| `gap-loses-latest` | `?after=` gap fetch omits the newest event but reports caught up | Reconnecting client silently loses the latest message/annotation | After reconnect, last event id absent from the gap response | O9-reconnect-recovery | Injected + detected |
+| `closed-writable` | Closed incidents still accept collaboration writes | Historical record can be altered after closure | POST message/observation/annotation to a closed incident returns 200 and persists | O1-lifecycle, UI3-chat-cross-browser | Injected + detected |
+| `restricted-any-role` | Any member may create restricted areas | Permission model broken; members override owner-only zones | Member creates annotation with `radiusM` in the restricted band → accepted | O5-annotations | Injected + detected |
+| `image-size-unchecked` | Decoded image size limit is not enforced | Oversized attachment accepted; storage/UI strain | Payload over `IMAGE_LIMITS` accepted with 2xx instead of 413 | O7-image-validation, UI3-chat-cross-browser | Injected + detected |
+| `video-says-off` | Running streams are announced as disabled | Operator sees "no video" while the stream plays | `/api/devices` (or video topic) says off while MediaMTX serves the stream | O8-video-availability | Injected + detected |
+| `battery-drop` | Battery telemetry is silently discarded while the system is healthy | Dashboard battery goes dark/stale with no honest health signal | Battery updates stop; freshness degrades; health still reports healthy | O3-freshness-live, O4-telemetry-flow, O13-environment-self-report | Injected + detected |
 
-## Injection rules
-- Implement only after baseline QA is stable.
-- Each bug must have an isolated switch or deterministic injection mechanism.
-- Default state must be OFF.
-- The tester must not receive the active bug identity.
-- Validate each bug with a known-good run, bug-enabled run and bug-disabled recovery run.
-- Capture evidence and ensure no unrelated scenario is broken.
-- Do not inject destructive, unsafe or externally visible behaviour.
+## Injection rules (as implemented)
+- One switch per bug, `backend/src/control/bugs.ts` (`BugController`), exposed only via `POST|GET|DELETE /api/control/bug` — not linked from the control panel dashboard.
+- Default state OFF; `DELETE /api/control/bug` clears everything (used after every run = the C recovery path).
+- Each bug validated with a known-good baseline run, a bug-enabled blind run and a bug-disabled recovery run (`qa/evidence/report.md`).
+- The tester never receives the active bug identity (see `QA_ARCHITECTURE.md` → Information boundary).
+- No destructive, unsafe or externally visible behaviour; no product/simulator state is damaged (product suite: 117/117 with all toggles OFF).

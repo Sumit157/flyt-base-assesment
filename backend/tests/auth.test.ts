@@ -7,7 +7,7 @@ import request from 'supertest';
 import { io as ioc, type Socket } from 'socket.io-client';
 import { createApp } from '../src/app';
 import { topic } from '@cockpit/protocol';
-import type { IncidentEndedEvent, IncidentStateEvent } from '@cockpit/protocol';
+import type { IncidentEndedEvent, IncidentPresenceEvent, IncidentStateEvent } from '@cockpit/protocol';
 
 const dataDir = mkdtempSync(join(tmpdir(), 'cockpit-socket-test-'));
 let app: ReturnType<typeof createApp>;
@@ -22,6 +22,7 @@ interface TestSocket {
   socket: Socket;
   states: IncidentStateEvent[];
   ended: IncidentEndedEvent[];
+  presences: IncidentPresenceEvent[];
 }
 
 function connectSocket(authPayload: Record<string, unknown>, ns = '/'): Promise<TestSocket> {
@@ -29,9 +30,11 @@ function connectSocket(authPayload: Record<string, unknown>, ns = '/'): Promise<
     const s = ioc(`${baseUrl}${ns}`, { auth: authPayload, transports: ['websocket'], reconnection: false });
     const states: IncidentStateEvent[] = [];
     const ended: IncidentEndedEvent[] = [];
+    const presences: IncidentPresenceEvent[] = [];
     s.on('incident:state', (e: IncidentStateEvent) => states.push(e));
     s.on('incident:ended', (e: IncidentEndedEvent) => ended.push(e));
-    s.on('connect', () => resolve({ socket: s, states, ended }));
+    s.on('incident:presence', (e: IncidentPresenceEvent) => presences.push(e));
+    s.on('connect', () => resolve({ socket: s, states, ended, presences }));
     s.on('connect_error', (e: Error) => reject(e));
   });
 }
@@ -114,6 +117,72 @@ describe('Socket.IO incident authorisation (FR-1.4, FR-1.5, FR-1.6, ADR-004)', (
 
     ownerSock.socket.close();
     expect(joiner.id).toBeTruthy();
+  });
+
+  it('broadcasts participant presence to the incident room only', async () => {
+    const inc = await setupIncident('Room P');
+    const ownerSock = await connectSocket({ incident_token: inc.credential });
+    await wait(60);
+    // initial presence covers the connecting participant itself
+    expect(ownerSock.presences.at(-1)?.participantIds).toHaveLength(1);
+
+    const joiner = await joinIncident(inc.id, inc.invite);
+    const joinerSock = await connectSocket({ incident_token: joiner.credential });
+    await wait(60);
+    expect(ownerSock.presences.at(-1)?.participantIds).toContain(joiner.id);
+    expect(ownerSock.presences.at(-1)?.participantIds).toHaveLength(2);
+    expect(joinerSock.presences.at(-1)?.participantIds).toHaveLength(2);
+
+    // another incident's presence never leaks into this room
+    await setupIncident('Room Q');
+    await wait(60);
+    expect(ownerSock.presences.every((p) => p.incidentId === inc.id)).toBe(true);
+
+    // disconnect removes the participant from the room's presence
+    joinerSock.socket.close();
+    await wait(80);
+    const last = ownerSock.presences.at(-1)!;
+    expect(last.participantIds).not.toContain(joiner.id);
+    expect(last.participantIds).toHaveLength(1);
+
+    ownerSock.socket.close();
+  });
+
+  it('excludes participants who left via REST while their socket stays connected', async () => {
+    const inc = await setupIncident('Room L');
+    const joiner = await joinIncident(inc.id, inc.invite);
+
+    const ownerSock = await connectSocket({ incident_token: inc.credential });
+    const joinerSock = await connectSocket({ incident_token: joiner.credential });
+    await wait(60);
+    expect(ownerSock.presences.at(-1)?.participantIds).toHaveLength(2);
+
+    // REST leave while the socket is deliberately kept open (Block 1 correction): the
+    // roster change itself must push presence without the leaver.
+    const leave = await request(app.app).post(`/api/incidents/${inc.id}/leave`).set(...auth(joiner.credential));
+    expect(leave.status).toBe(200);
+    await wait(80);
+    const afterLeave = ownerSock.presences.at(-1)!;
+    expect(afterLeave.incidentId).toBe(inc.id);
+    expect(afterLeave.participantIds).not.toContain(joiner.id);
+    expect(afterLeave.participantIds).toHaveLength(1);
+    // No socket kick: room broadcast access continues until disconnect (ADR-004 limitation).
+    expect(joinerSock.socket.connected).toBe(true);
+
+    // normal disconnect after the leave keeps presence accurate for everyone
+    joinerSock.socket.close();
+    await wait(80);
+    expect(ownerSock.presences.at(-1)?.participantIds).toHaveLength(1);
+
+    // cross-incident isolation: a foreign roster change never reaches this room
+    const before = ownerSock.presences.length;
+    const other = await setupIncident('Room M');
+    await joinIncident(other.id, other.invite);
+    await wait(80);
+    expect(ownerSock.presences.length).toBe(before);
+    expect(ownerSock.presences.every((p) => p.incidentId === inc.id)).toBe(true);
+
+    ownerSock.socket.close();
   });
 
   it('keeps tokenless telemetry subscriptions working exactly as before', async () => {

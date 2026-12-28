@@ -1,7 +1,7 @@
 import { config } from '../config';
 
 export interface ApiOptions {
-  method?: 'GET' | 'POST' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** Session credential sent as `Authorization: Bearer <token>` (incident routes). */
   token?: string;

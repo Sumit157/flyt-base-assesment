@@ -1,11 +1,12 @@
 # Backend
 
-Express + socket.io on port 4000. It does four things:
+Express + socket.io on port 4000. It does five things:
 
 1. Accepts the simulator on the `/sim` socket.io namespace (shared secret) and fans every telemetry payload out to browser subscribers on the `/` namespace, keeping the last value per topic so a new subscriber gets it immediately.
 2. Exposes the control API under `/api` (sim start/stop/reset, take off, land, add/remove drones, video on/off, fault injection). Most of it proxies the simulator's internal control server on port 4100.
 3. Manages one MediaMTX stream per drone through the MediaMTX API (`src/control/video.ts`).
 4. Serves the control panel at `/dashboard` (`public/dashboard.html`, plain HTML + JS, no build step).
+5. Runs the **incident service** under `/api/incidents` (`src/incident/`): lifecycle, invites, sessions, annotations, chat and observations — validated, idempotent, incident-scoped, persisted to append-only JSONL under `data/`, with room broadcasts for `incident:state` / `incident:presence` / `annotation:changed` / `message:changed` / `observation:changed`. See ADR-001..004 and the root `docs/reference.md`.
 
 ## Run
 
@@ -51,6 +52,10 @@ npm run test -w backend      # vitest, tests in tests/
 | `src/control/sim-client.ts` | HTTP client for the simulator |
 | `src/control/video.ts` | MediaMTX paths and stream modes |
 | `src/control/faults.ts` | Fault windows (socket) and timers (video) |
+| `src/incident/store.ts` | Append-only JSONL event store + replay indexes |
+| `src/incident/service.ts` | Lifecycle, invites, sessions, annotations, chat, observations, validation, idempotency |
+| `src/incident/auth.ts` / `router.ts` | 401/403 middleware and every `/api/incidents/*` route |
+| `src/socket/server.ts` (incident part) | Handshake token → room, `incident:*` and collaboration broadcasts |
 
 ## Extending
 

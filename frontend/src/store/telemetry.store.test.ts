@@ -38,6 +38,16 @@ describe('telemetry store', () => {
     expect(useTelemetryStore.getState().data['drone-1']?.battery).toEqual({ percent: 88 });
   });
 
+  it('records local receipt times per attribute and prunes them with the device', () => {
+    const s = useTelemetryStore.getState();
+    const before = Date.now();
+    s.applyPayload('drone-1', 'battery', { percent: 50 });
+    const rec = useTelemetryStore.getState().receivedAt['drone-1'];
+    expect(rec?.battery).toBeGreaterThanOrEqual(before);
+    s.setDevices([{ id: 'drone-2', type: 'drone', name: 'Drone 2' }]);
+    expect(useTelemetryStore.getState().receivedAt['drone-1']).toBeUndefined();
+  });
+
   it('appends global_position to the track and caps it at 2000 points', () => {
     const s = useTelemetryStore.getState();
     for (let i = 0; i < 2010; i++) s.applyPayload('drone-1', 'global_position', gp(18 + i * 0.0001, 73));

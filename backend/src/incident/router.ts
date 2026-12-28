@@ -17,6 +17,12 @@ export function incidentRouter(service: IncidentService): Router {
   const auth = authenticate(service);
   const owner = requireOwner(service);
 
+  // `?after=<seq>` gap-recovery cursor shared by every event feed.
+  const afterSeq = (req: Request) => {
+    const after = Number(req.query.after);
+    return Number.isFinite(after) && after > 0 ? Math.floor(after) : 0;
+  };
+
   // Bootstrap: no session yet — the creator's credential becomes the owner session.
   r.post('/', handle((req, res) => res.status(201).json(service.create(req.body))));
 
@@ -48,6 +54,42 @@ export function incidentRouter(service: IncidentService): Router {
   r.delete('/:id/invites/:inviteId', auth, owner, handle((req, res) => {
     service.revokeInvite(req.params.id, res.locals.participantId, req.params.inviteId);
     res.json({ ok: true });
+  }));
+
+  // Map annotations (Phase 3 Block 2): membership via `auth`, roles enforced in the service.
+  r.get('/:id/annotations', auth, handle((req, res) => {
+    res.json(service.listAnnotations(req.params.id, res.locals.participantId, afterSeq(req)));
+  }));
+
+  r.post('/:id/annotations', auth, handle((req, res) => {
+    res.status(201).json({ annotation: service.createAnnotation(req.params.id, res.locals.participantId, req.body) });
+  }));
+
+  r.patch('/:id/annotations/:annotationId', auth, handle((req, res) => {
+    res.json({
+      annotation: service.updateAnnotation(req.params.id, res.locals.participantId, req.params.annotationId, req.body),
+    });
+  }));
+
+  r.delete('/:id/annotations/:annotationId', auth, handle((req, res) => {
+    res.json(service.deleteAnnotation(req.params.id, res.locals.participantId, req.params.annotationId));
+  }));
+
+  // Chat & observations (Phase 3 Block 3): membership via `auth`, open-incident enforced in the service.
+  r.get('/:id/messages', auth, handle((req, res) => {
+    res.json(service.listMessages(req.params.id, res.locals.participantId, afterSeq(req)));
+  }));
+
+  r.post('/:id/messages', auth, handle((req, res) => {
+    res.status(201).json({ message: service.sendMessage(req.params.id, res.locals.participantId, req.body) });
+  }));
+
+  r.get('/:id/observations', auth, handle((req, res) => {
+    res.json(service.listObservations(req.params.id, res.locals.participantId, afterSeq(req)));
+  }));
+
+  r.post('/:id/observations', auth, handle((req, res) => {
+    res.status(201).json({ observation: service.createObservation(req.params.id, res.locals.participantId, req.body) });
   }));
 
   return r;

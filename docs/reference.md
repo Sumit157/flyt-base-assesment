@@ -74,8 +74,27 @@ hash is stored server-side).
 | POST | `/incidents/:id/invites` | `{ role? }` | Owner only. Returns the raw code once: `{ invite: { ..., code } }` |
 | GET | `/incidents/:id/invites` | | Owner only. Invite metadata (never the raw code) |
 | DELETE | `/incidents/:id/invites/:inviteId` | | Owner only. Revoke one invite |
+| GET | `/incidents/:id/annotations?after=<seq>` | | Members. `{ events, lastSequence }` of `annotation.*` events after `seq` (0 = from the start) |
+| POST | `/incidents/:id/annotations` | `{ kind: 'marker'\|'restricted', label, lon, lat, radiusM?, requestId }` | Members. `restricted` needs owner/operator. Returns `{ annotation }` |
+| PATCH | `/incidents/:id/annotations/:annotationId` | `{ label?, lon?, lat?, radiusM?, requestId }` | Author or owner only |
+| DELETE | `/incidents/:id/annotations/:annotationId` | | Author or owner only |
+| GET | `/incidents/:id/messages?after=<seq>` | | Members. `{ events, lastSequence }` of `message.sent` events |
+| POST | `/incidents/:id/messages` | `{ text ≤2000, requestId }` | Members, open incident only. Returns `{ message }` |
+| GET | `/incidents/:id/observations?after=<seq>` | | Members. `{ events, lastSequence }` of `observation.created` events |
+| POST | `/incidents/:id/observations` | `{ text ≤4000, images?, requestId }` | Members, open incident only. Text and/or ≤4 images. Returns `{ observation }` |
 
-Errors are `{ "error": "<code>" }`: `invalid_request` (400), `unauthorized` (401),
+`after=<seq>` is how clients do gap recovery after a reconnect: every collaboration feed
+(annotations, messages, observations) shares the same event envelope and the same
+`lastSequence`, so a client that already holds sequence *N* re-fetches `?after=N` whenever
+its socket reconnects. All creates take a client `requestId` and are idempotent.
+
+**Images** are inline data URLs only (`data:image/png|jpeg|webp|gif;base64,…`), ≤4 per
+observation, ≤700 KB **decoded** each. The server re-validates shape, MIME type, base64
+charset and decoded size before anything is appended — the browser's own size check is UX
+only. (The global JSON body limit is 4 MB so a valid image fits.)
+
+Errors are `{ "error": "<code>" }`: `invalid_request` (400), `invalid_image` (400),
+`invalid_annotation` (400), `unauthorized` (401),
 `forbidden` / `incident_closed` / `owner_required` / `invite_invalid` /
 `invite_expired` / `invite_revoked` (403), `not_found` (404),
 `idempotency_conflict` (409), `store_error` (500).
@@ -144,8 +163,14 @@ Incident rooms (Phase 2) piggyback on the same connection:
   keeps the plain telemetry connection exactly as before.
 - A valid token joins the socket to room `incident:{id}`. The server then pushes
   `incident:state` (`{ incident, participants }`) on connect and after every roster
-  change, and `incident:ended` (`{ incidentId, endedAt }`) when the owner ends it.
-- Room membership only filters these two broadcasts — it never authorises anything.
+  change, `incident:presence` (`{ incidentId, participantIds }` — online participants
+  derived from live sockets, minus anyone who left) whenever that changes, and `incident:ended`
+  (`{ incidentId, endedAt }`) when the owner ends it.
+- Collaboration events go to the same room as they are accepted:
+  `annotation:changed`, `message:changed`, `observation:changed` — each carries the full
+  `IncidentEvent` envelope (`sequence`, `occurredAt`, `type`, `payload`), so a client can
+  order it and drop anything it has already applied.
+- Room membership only filters these broadcasts — it never authorises anything.
   Telemetry topics stay globally subscribable (ADR-004).
 
 | Attribute | Rate | Payload (types in `protocol/src/index.ts`) |

@@ -4,10 +4,15 @@ Read this before changing anything. The human-facing guide is [README.md](README
 
 ## What this is
 
-A self-contained drone cockpit used as a base layer for a hackathon. Participants
-add a feature. Four Docker services plus a shared types
-package. No auth, no database, no external accounts. Telemetry resets on restart;
-incident history persists as append-only JSONL under `data/` (git-ignored).
+A self-contained drone cockpit used as a base layer for a hackathon, plus the
+incident-response workspace built on top of it (Phase 3, blocks 1–5). Four Docker
+services plus a shared types package. No external accounts or database. Cockpit
+telemetry resets on restart; incident history persists as append-only JSONL under
+`data/` (git-ignored). Incident access uses opaque session credentials and invite
+codes (ADR-002/003) — see `docs/architecture/adr/`. The independent QA agent is
+implemented in `qa/` (plain Node ESM, no build): scenario runner, Playwright browser
+executor, deterministic oracles, exploratory/diagnostic agents, reporter. Its specs are
+in `docs/qa/`, its evidence in `qa/evidence/`.
 
 ## Repo map
 
@@ -17,11 +22,15 @@ incident history persists as append-only JSONL under `data/` (git-ignored).
 | `backend/src/` | socket.io fan-out, retained last values, control API, control panel | Express 4, socket.io 4.8, tsx | `index.ts` → `app.ts` |
 | `backend/public/dashboard.html` | Control panel UI | vanilla JS, no build | |
 | `simulator/src/` | Drone and dock state machines, telemetry publisher | Node 20, socket.io-client | `index.ts` → `world.ts`, `drone.ts` |
-| `frontend/src/` | Cockpit UI | React 18, Vite 5, Cesium, Zustand 5 | `main.tsx` → `pages/CockpitPage.tsx` |
+| `frontend/src/` | Cockpit UI + incident workspace (`pages/`, `incident/`, `components/VideoGrid.tsx`) | React 18, Vite 5, Cesium, Zustand 5 | `main.tsx` → `pages/CockpitPage.tsx`, `pages/IncidentPage.tsx` |
 | `video/` | MediaMTX config and four bundled clips in `samples/` | MediaMTX + ffmpeg | `mediamtx.yml` |
+| `qa/` | Independent black-box QA system (runner, Playwright executor, oracles, agents, reporter) + `evidence/` | Node 20 ESM, Playwright, socket.io-client | `src/orchestrator.js` |
 
 Key files:
 
+- `qa/src/orchestrator.js`: one blind QA round (the only component that may toggle bugs via `POST /api/control/bug`); `run-matrix.js` runs all ten bugs + combos + recovery; `report.js` writes `evidence/report.{json,md}`.
+- `qa/src/scenarios.js` + `oracles.js`: deterministic API/socket scenarios and the pure oracle functions (O1–O13); `browser.js`: Playwright UI phases (separate context per participant, O11/O12/O/UI oracles).
+- `backend/src/control/bugs.ts`: the ten product-bug toggles (default OFF, in-memory); never surfaced in the dashboard or any agent prompt.
 - `backend/src/socket/server.ts`: handshake, `Subscribe`/`Unsubscribe`, publish with retain, incident room broadcasts.
 - `backend/src/incident/store.ts`: append-only JSONL event store + replay indexes; `service.ts`: lifecycle/invites/idempotency; `auth.ts`/`router.ts`: `/api/incidents` routes and the 401/403 chain.
 - `backend/src/control/router.ts`: every `/api/control/*` route.
@@ -31,6 +40,9 @@ Key files:
 - `frontend/src/socket/socket-client.ts`: connect, ref-counted subscribe, manual reconnect after server kick.
 - `frontend/src/store/telemetry.store.ts`: all UI state. `data[deviceId][attribute]` is the last payload.
 - `frontend/src/components/CesiumMap.tsx`: map entities, pan-to-device.
+- `frontend/src/incident/feed.ts` + `useIncidentFeed.ts`: the one ordered-feed reducer and hook (chat, observations, annotations) — initial load, live pushes, `?after=` gap recovery.
+- `frontend/src/incident/freshness.ts` / `videoFreshness.ts`: the five freshness states (client-side, from local receipt times).
+- `frontend/src/components/VideoGrid.tsx`: one `playWhep` tile per drone over the incident map; `active` tears connections down on incident close.
 
 ## Commands
 
@@ -47,6 +59,13 @@ docker compose down                       # stop
 
 npm test                                  # unit tests: protocol, backend, simulator, frontend (vitest)
 npm run typecheck                         # tsc for the same four
+
+# QA system (needs the stack running; run from qa/)
+cd qa && npm install                       # once: installs playwright + socket.io-client
+node src/orchestrator.js my-run --baseline # healthy baseline round (all bug toggles OFF)
+node src/orchestrator.js my-run --bug <id> # one blind injected-bug round
+node src/run-matrix.js                     # all 10 bugs + combos + recovery
+node src/report.js                         # evidence/report.json + report.md
 ```
 
 Ports: cockpit 4010, backend 4000, WHEP 8889, RTSP 8554, WebRTC media 8189.
@@ -62,7 +81,7 @@ Ports: cockpit 4010, backend 4000, WHEP 8889, RTSP 8554, WebRTC media 8189.
 
 - Types shared by more than one service go in `protocol/src/index.ts` only. Services never import each other.
 - Topic names are `flytbase/{deviceId}/telemetry/{attribute}`. Build them with `topic()` from the protocol package.
-- The frontend only displays. Commands go through the backend control API (`frontend/src/api/client.ts`).
+- The frontend only displays. Cockpit commands go through the backend control API (`frontend/src/api/client.ts`); incident writes (messages, observations, annotations, lifecycle) go through `/api/incidents` (`frontend/src/api/incident.ts`) and are validated server-side — never trust a client-side size/role check.
 - Adding an attribute: type it in protocol, add it to `DRONE_ATTRIBUTES` or `DOCK_ATTRIBUTES` so it is subscribed automatically, produce it in the simulator, add the field to `DeviceData` in the store, render it.
 - Adding a command: `CommandType` in protocol, `Drone.command()`, allow it in `simulator/src/control-server.ts` and `backend/src/control/router.ts`, add a button in `dashboard.html`.
 - Adding a fault: `FaultKind` and `FAULT_KINDS` in protocol, handle it in `backend/src/control/faults.ts`, add a button in `dashboard.html`.

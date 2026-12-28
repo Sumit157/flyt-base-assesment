@@ -2,5 +2,6 @@ node_modules
 dist
 .env
 *.log
+!qa/evidence/**/*.log
 .DS_Store
 data/

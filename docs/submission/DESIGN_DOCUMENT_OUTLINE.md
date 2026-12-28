@@ -1,5 +1,9 @@
 # Submission Design Document — Two-Page Outline
 
+> **Superseded:** the final document is written at [`DESIGN_DOCUMENT.md`](DESIGN_DOCUMENT.md)
+> (two pages, verified facts only, QA system implemented and evaluated with evidence). This
+> outline is kept as the planning template.
+
 Keep the final document to two pages maximum. Replace all placeholders with verified project facts.
 
 ## Page 1 — Product and engineering

@@ -2,6 +2,8 @@
 
 React 18 + Vite + Cesium single page. It only **shows** things: a live map, the video stream and drone telemetry arriving over socket.io. There is no login and there are no commands here. Adding drones, take off / land and video start / stop live in the control dashboard served by the backend at **http://localhost:4000/dashboard**.
 
+Alongside the cockpit there is the **incident workspace** (Phase 3): `/lobby` (create or join an incident), `/join/:token` and `/incident/:id` — roster and presence, per-attribute freshness badges, shared map annotations, chat, observations with images and a multi-drone video grid. Those pages are incident-session authenticated (credential in `localStorage`) and send their writes through the backend's `/api/incidents` API via `src/api/incident.ts`; live collaboration arrives on room broadcasts through `src/socket/socket-client.ts` and `src/incident/useIncidentFeed.ts`. The cockpit at `/` is unchanged.
+
 ## What the page does
 
 1. Connects socket.io to the backend with `auth: { 'org-id': orgId }` (no token).

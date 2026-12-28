@@ -75,6 +75,8 @@ export function createApp(opts: AppOptions) {
     inviteTtlSeconds: opts.inviteTtlSeconds,
     onChange: (incidentId) => hub.broadcastIncidentState(incidentId),
     onEnded: (incidentId, endedAt) => hub.broadcastIncidentEnded(incidentId, endedAt),
+    onAnnotation: (incidentId, event) => hub.broadcastAnnotation(incidentId, event),
+    onCommunication: (incidentId, event) => hub.broadcastCommunication(incidentId, event),
   });
 
   const video = new VideoController({
@@ -94,7 +96,8 @@ export function createApp(opts: AppOptions) {
   });
 
   app.use(cors({ origin: opts.corsOrigin.includes('*') ? '*' : opts.corsOrigin }));
-  app.use(express.json());
+  // 4 MB: a 700 KB image is ~933 KB base64, up to 4 per observation (Block 3).
+  app.use(express.json({ limit: '4mb' }));
   app.use((req, _res, next) => {
     if (req.method !== 'GET') console.log(`[backend] ${req.method} ${req.path} from ${req.ip} ua=${(req.get('user-agent') ?? '').slice(0, 40)} ref=${req.get('referer') ?? '-'}`);
     next();

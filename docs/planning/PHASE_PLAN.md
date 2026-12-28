@@ -2,6 +2,12 @@
 
 A phase is a reviewable unit of work. Do not combine phases or advance automatically.
 
+**Progress (27 Dec 2026):** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ (delivered as five approved
+blocks: 1 freshness/presence, 2 annotations, 3 chat/observations/images, 4 video grid, 5 final
+integration + docs) · Phase 4 ⚠️ partly (ordered history, late join, reconnect/resync done;
+closed-incident read-only review and mobile-viewport verification deferred) · Phases 5–7 ⬜ not
+started (QA foundation, agentic tester, submission recording).
+
 ## Phase 1 — Repository and baseline audit
 Goal: understand the actual starter kit and record the verified baseline.
 Deliverables: architecture audit, test inventory, fault inventory, PRD gap analysis, risk register, proposed target design.

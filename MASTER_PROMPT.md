@@ -99,4 +99,5 @@ Stop and ask the user if:
 - You cannot verify a claim.
 
 ## 10. Current task
-Read `current_state.md`. The project baseline has been manually verified by the user. The next task is the Phase 1 repository audit, using `prompts/PHASE_1_AUDIT.md`. Do not implement product features until the audit is reviewed and the user approves the next phase.
+
+Read `current_state.md` first — it is authoritative for where the project stands (phases, evidence, outstanding work) and supersedes this line. Do not implement product features or start the QA-agent phase without the user's explicit approval.

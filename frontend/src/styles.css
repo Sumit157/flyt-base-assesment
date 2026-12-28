@@ -154,6 +154,8 @@ h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacin
   .cockpit { grid-template-columns: 1fr; grid-template-rows: 48px 220px 1fr; grid-template-areas: 'top' 'left' 'map'; }
   .cockpit-left { border-right: none; border-bottom: 1px solid var(--outline-primary); }
   .video-tile { width: 200px; }
+  .incident-workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .incident-sidebar { border-right: none; border-bottom: 1px solid var(--outline-primary); }
 }
 .video-state-reconnecting { color: var(--caution-30); }
 .video-state-live { color: var(--success-50); }
@@ -173,9 +175,49 @@ h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacin
 .form-error { color: var(--error-50); font-size: 13px; background: var(--error-container); border-radius: 6px; padding: 8px 10px; width: min(420px, 100%); }
 .invite-code-label { margin: 0 0 12px; font-size: 13px; }
 .invite-code-label code { color: var(--text-1); }
-.incident-main { align-items: stretch; max-width: 760px; width: 100%; margin: 0 auto; }
 .incident-header .incident-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin-top: 6px; }
+/* Phase 3 workspace: sidebar (roster/telemetry) + shared map */
+.incident-workspace { flex: 1; display: grid; grid-template-columns: 360px 1fr; min-height: 0; }
+.incident-sidebar { display: flex; flex-direction: column; gap: 10px; padding: 10px; overflow: auto; min-width: 0; background: var(--bg-default); border-right: 1px solid var(--outline-primary); }
+.incident-map { position: relative; min-width: 0; min-height: 0; background: #000; }
+.presence-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--surface-default); margin-right: 6px; vertical-align: middle; }
+.presence-dot.presence-online { background: var(--success-30); }
+.pill-live { background: var(--success-container); color: var(--success-50); }
+.pill-delayed { background: var(--caution-container); color: var(--caution-30); }
+.pill-stale { background: var(--error-container); color: var(--error-50); }
+.pill-disconnected { background: var(--surface-default); color: var(--error-50); }
+.pill-unavailable { background: var(--surface-default); color: var(--text-2); }
 .incident-actions { display: flex; gap: 8px; margin-top: 12px; }
+.annotation-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.annotation-form { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin-bottom: 8px; border: 1px solid var(--outline-primary); border-radius: 6px; background: var(--bg-level-1); }
+.annotation-form input { font: inherit; color: var(--text-1); background: var(--bg-level-2); border: 1px solid var(--outline-primary); border-radius: 6px; padding: 6px 8px; }
+.annotation-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.annotation-dot.annotation-marker { background: #e8b04b; }
+.annotation-dot.annotation-restricted { background: #e5484d; }
+
+/* Chat & observations (Phase 3 Block 3) */
+.chat-log, .obs-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.chat-row, .obs-row { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px; background: var(--surface-default); font-size: 13px; }
+.chat-mine { border-left: 3px solid var(--primary-200); }
+.chat-head, .obs-head { display: flex; justify-content: space-between; gap: 8px; }
+.chat-author { font-size: 11px; font-weight: 600; color: var(--text-1); }
+.chat-time { font-size: 11px; }
+.chat-text, .obs-text { margin: 0; color: var(--text-1); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--text-1); background: var(--bg-level-2); border: 1px solid var(--outline-primary); border-radius: 6px; padding: 6px 8px; }
+.obs-form { display: flex; flex-direction: column; gap: 6px; }
+.obs-form textarea { font: inherit; font-size: 13px; color: var(--text-1); background: var(--bg-level-2); border: 1px solid var(--outline-primary); border-radius: 6px; padding: 6px 8px; min-height: 56px; resize: vertical; }
+.obs-form input[type='file'] { font-size: 11px; color: var(--text-2); }
+.obs-images { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.obs-images img { width: 72px; height: 54px; object-fit: cover; border-radius: 4px; border: 1px solid var(--outline-primary); }
+.obs-pending { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+.obs-pending img { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; }
+
+/* Multi-drone video grid (Phase 3 Block 4): overlaid on the incident map */
+.video-grid { position: absolute; left: 12px; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 24px); }
+.video-grid .video-tile { position: static; width: 200px; }
+.video-state-delayed { color: var(--caution-30); }
+.video-state-stale, .video-state-disconnected, .video-state-unavailable { color: var(--text-2); }
 .roster { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .roster-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 6px; background: var(--surface-default); }
 .invite-create { display: flex; gap: 8px; margin-bottom: 10px; }
