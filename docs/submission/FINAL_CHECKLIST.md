@@ -36,7 +36,7 @@ Legend: `[x]` done and evidenced · `[~]` partially done (note says what remains
 
 ## Submission
 - [~] Design document content is drafted in `docs/submission/DESIGN_DOCUMENT.md`; the two-page limit remains **unverified until the exported PDF is rendered and checked**.
-- [ ] Demo video is ten minutes maximum — script ready (`docs/submission/DEMO_SCRIPT.md`, now with a live blind-detection section), **recording pending**.
+- [ ] Demo video is ten minutes maximum — script ready (`docs/submission/DEMO_SCRIPT.md`, now with a pre-recorded blind-detection sequence), **recording pending**.
 - [~] Demo shows product architecture and agentic testing — architecture documented; agentic testing is now demonstrable live (`DEMO_SCRIPT.md` §8) — **recording still pending**.
 - [~] Demo includes a bug detection example — the script's §8 is a real blind run (baseline → inject → FAIL with evidence → disable → recovery); **to be recorded**.
 - [x] Tools/models and simplifications are accurately described (design document §simplifications; QA agents are deterministic scripts — 0 LLM calls, stated honestly).
