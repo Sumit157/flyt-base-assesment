@@ -219,10 +219,10 @@ the product runtime and from `npm test`):
 ```bash
 cd qa && npm install                    # once
 npx playwright install chromium           # once, installs the browser binary
-node src/orchestrator.js my-run --baseline   # healthy baseline round
-node src/orchestrator.js my-run --bug <id>   # one blind injected-bug round
-node src/run-matrix.js                  # all ten bugs + combos + recovery
-node src/report.js                      # qa/evidence/report.json + report.md
+npm run round -- my-run --baseline      # healthy baseline round
+npm run round -- my-bug --bug <id>      # one blind injected-bug round
+npm run matrix                          # all ten bugs + combos + recovery
+npm run report                          # historical aggregate report
 ```
 
 - 18 deterministic checks per round over REST + Socket.IO (lifecycle, presence,
