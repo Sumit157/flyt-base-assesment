@@ -18,7 +18,7 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 - Node/npm versions: Node **v20.20.2** via fnm (`.node-version` pins it), npm from Node 20
 - Docker Compose service/container status: backend, simulator, frontend, video all built and running with Phase 3 code (full `docker compose up -d --build` re-verified at Block 5)
 - Remotes: `origin` (user fork), `upstream` (starter kit). **`upstream` is never touched.**
-- GitHub-only submission polish: branch `submission/final-polish`, based on `origin/main` at `5347afc`, contains eight small commits across README, submission docs, `current_state.md`, and `qa/package.json`. It has not been merged into `main`; the local working copy was not modified by these GitHub edits.
+- GitHub-only submission polish: branch `submission/final-polish`, based on `origin/main` at `5347afc`, contains eleven small commits across README, submission docs, `current_state.md`, and `qa/package.json`. It has not been merged into `main`; the local working copy was not modified by these GitHub edits.
 
 ## Verified baseline (user-reported and screenshot-supported, 27 Dec 2026)
 - [x] Cockpit opens at `http://localhost:4010`; control panel at `http://localhost:4000/dashboard`.
