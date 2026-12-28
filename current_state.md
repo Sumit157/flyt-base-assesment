@@ -14,7 +14,7 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 - Submission repository: `https://github.com/Sumit157/flyt-base-assesment`
 - Local clone: completed by user
 - Local deployment: Docker Compose (backend, simulator, frontend, video) on `localhost:4010` / `:4000`
-- Current branch / commit: `main` @ **`ea44f50`**. Phase 1 and Phase 2 commits (through `ea44f50`, including `fa8020f`) are **pushed to `origin`** (personal remote). Phase 3 Blocks 1–5 and Phase 6 (independent QA system) are implemented and verified but **entirely uncommitted and unpushed** (57 paths: 39 modified, 18 new — incl. `qa/` with its evidence). **Nothing has been pushed to `upstream`** (local `upstream/main` sits 3 commits behind `main`).
+- Historical local working-tree snapshot (before final submission preparation): `main` @ **`ea44f50`**, with 57 uncommitted paths reported (39 modified, 18 new). This is a dated local snapshot, not the current GitHub branch status. Final submission corrections are being prepared separately on GitHub branch `submission/final-polish`; they have not been merged into `main`. **Do not push to `upstream`.**
 - Node/npm versions: Node **v20.20.2** via fnm (`.node-version` pins it), npm from Node 20
 - Docker Compose service/container status: backend, simulator, frontend, video all built and running with Phase 3 code (full `docker compose up -d --build` re-verified at Block 5)
 - Remotes: `origin` (user fork), `upstream` (starter kit). **`upstream` is never touched.**
@@ -30,7 +30,7 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 
 ## Phase
 **Phase 3 — Blocks 1–5 complete** and **Phase 6 — independent QA system complete** (user-approved cycles, one consolidated delivery each).
-Status: complete within approved scope. Blocks 1–4 are implemented **and verified**; Block 5 (integration audit, documentation, design document, demo script, final regression) is complete. Phase 6 implemented the independent QA system (`qa/`) and ran the full blind evaluation (healthy baseline, ten injected bugs, combos, recovery) with results in `qa/evidence/report.md`.
+Status: complete within approved scope. Blocks 1–4 are implemented **and verified**; Block 5 (integration audit, documentation, design document, demo script, final regression) is complete. Phase 6 implemented the independent QA system (`qa/`) and ran the full blind evaluation. Historical results are in `qa/evidence/report.md`; the fresh, post-redaction validation is separately recorded in `qa/evidence/report-fresh-F1798447912067.md`.
 
 ### Block 1 — Telemetry freshness and presence (implemented, tested)
 - `frontend/src/incident/freshness.ts`: deterministic precedence Unavailable → socket Disconnected → Live ≤2×interval → Delayed ≤10 s → Stale ≤60 s → Disconnected >60 s; local receipt times only (D4).
@@ -69,7 +69,7 @@ Status: complete within approved scope. Blocks 1–4 are implemented **and verif
 - **Oracles**: 18 checks per round (current suite) — O1 lifecycle, O2/O2b presence, O3/O4 freshness+flow, O5 annotations, O6 delivery + wire sequence, O7 image limits, O8 video availability, O9 reconnect recovery, O10 isolation, O13 environment self-report, UI1–UI3 browser walkthroughs, **O11 frame progression** (samples `video.currentTime` on a live WHEP tile), **O12 rendered coordinates** (API fixture coordinate read back out of `window.__mapViewer`). Final-batch sizes differ: the earlier final batch `B1798432757937` recorded **16 checks** per run (O11/O12 did not exist yet), the later `B1798434176547` recorded **18**; per-run counts are in each `result.json` and the report counts each run's own checks.
 - **Bug injection**: ten independent default-OFF toggles (`backend/src/control/bugs.ts`, `POST/GET/DELETE /api/control/bug`, not linked from any UI) — registry in `docs/qa/BUG_REGISTRY.md` (private during blind runs).
 - **Information boundary**: only `orchestrator.js`/`run-matrix.js` ever toggle bugs; agents receive requirements, URL, credentials and raw observations only. Enforced by module, prompt, log, runtime and naming boundaries; every run saves `explorer-prompt.txt` for audit. Prompt evidence paths are redacted to neutral relative references (`redactEvidencePaths()` in `agents/explorer.js`) so run-directory names never reach an agent; prompts saved before the 28 Dec 2026 redaction retain absolute paths (historical evidence, left untouched — see `QA_ARCHITECTURE.md`).
-- **Blind evaluation** (two full matrix passes + healthy baselines): **24/24 bug runs detected (10/10 bugs × 2 + 4 combos), 0 false positives, 0 false negatives, recovery rounds green, 100 % run-to-run consistency, ~10 s average time to first detection, 100 % evidence completeness, 0 LLM calls / ≈$0 model cost** (agents are deterministic scripts).
+- **Historical blind evaluation** (two matrix batches + healthy baselines): report metrics are retained in `qa/evidence/report.md`. **Fresh validation batch `F1798447912067`**: 20/20 individual bug runs detected, 2/2 combinations detected, 0/36 false-positive healthy checks, 0 false negatives, pre-baseline and recovery green, 24/24 saved explorer prompts passed the information-boundary scan, 10.1 s average time to first detection, and 0 LLM calls (deterministic agents).
 - **Evidence**: historical `qa/evidence/report.md` + `report.json` and fresh independent validation `qa/evidence/report-fresh-F1798447912067.md` + `.json`; per-run evidence under `qa/evidence/runs/<runId>/` (result.json, runner.log, observations.json, saved prompts, diagnosis JSON, screenshots). The evidence directory was measured at **43.2 MB / 943 files** on 28 Dec 2026: 76 historical runs (31.7 MB) plus 24 fresh runs (10.6 MB, 185 screenshots); historical reports were preserved unchanged.
 - **Product regression**: `npm run typecheck` exit 0 and `npm test` **117/117** re-verified with all toggles OFF after the QA phase, and again on 28 Dec 2026 during pre-submission audit remediation (typecheck exit 0 after correcting `server.ts:155`; tests 67+13+35+2 = 117); Docker health `simulator: connected`, `video: up`.
 
@@ -90,15 +90,18 @@ Starter cockpit (map, telemetry, video, control panel, faults) unchanged and ver
 - QA agents are deterministic scripts (0 LLM calls): no model-based exploration; confidence scores are heuristics, and every FAIL comes from an oracle.
 - QA browser runs block external map tiles and idle WHEP during interactive phases (renderer load caused early flakiness); video frames are asserted in a dedicated phase with the stream deliberately started.
 
-## Outstanding work (requires explicit approval)
-1. Demo video recording (≤10 minutes) using `docs/submission/DEMO_SCRIPT.md` — §8 is now a real blind QA detection run.
-2. Commit Blocks 1–5 + Phase 6 (57 paths; suggested breakdown in the reports) — needs explicit permission; no push without separate permission.
-3. Optional QA scope still open: viewport/responsive and performance scenarios.
+## Outstanding work
+1. Record the ≤10-minute demo using `docs/submission/DEMO_SCRIPT.md`; QA sequence should be genuinely pre-recorded because a complete set of browser-backed rounds can exceed the allocated slot.
+2. Export `docs/submission/DESIGN_DOCUMENT.md` to PDF and visually verify it is no more than two pages.
+3. Confirm evaluator upload requirements and upload the repository link, PDF, demo video and requested QA evidence.
+4. Review and merge/push the `submission/final-polish` branch to the personal repository's `main` only after final review. Never push to upstream.
+5. Optional QA scope still open: viewport/responsive and performance scenarios (documented limitations, not claimed complete).
 
 ## Current next action
-1. User reviews the consolidated completion report (13 sections), updated docs, design document and demo script.
-2. User grants or denies permission to commit (no push without separate permission).
-3. User records the demo video (`docs/submission/DEMO_SCRIPT.md`).
+1. Review the `submission/final-polish` branch and its documentation changes.
+2. Render and inspect the two-page design PDF.
+3. Record the demo video, then complete the evaluator upload.
+4. Merge the final-polish changes into `main` only after review.
 
 ## Session log
 | Date | Phase | Outcome |
@@ -111,4 +114,5 @@ Starter cockpit (map, telemetry, video, control panel, faults) unchanged and ver
 | 2026-12-27 | Phase 3 Block 5 | Integration audit (11/11), full documentation refresh, design document and demo script, final regression green. Uncommitted, awaiting review. |
 | 2026-12-28 | Phase 6 | Independent QA system implemented (`qa/`: runner, Playwright executor, 18 oracles, exploratory/diagnostic agents, reporter) + ten default-OFF bug toggles. Blind evaluation: 24/24 bug runs detected, 0 false positives, recovery green, 117/117 product tests re-verified. Docs refreshed. Uncommitted, awaiting review. |
 | 2026-12-28 | Submission documentation polish | Created `submission/final-polish` from `origin/main`; corrected README clone target and QA setup commands, cited fresh QA batch `F1798447912067`, replaced stale QA package scripts with existing entry points, and recorded the 43.2 MB evidence inventory. Changes are on the branch only; `main` and `upstream` were not changed. |
+| 2026-12-28 | Submission preparation | Created `submission/final-polish` branch; corrected README clone instructions, cited fresh batch `F1798447912067`, replaced stale QA npm scripts with existing entry points, and corrected demo-run instructions. No merge to main and no upstream changes. |
 | 2026-12-28 | Audit remediation | Pre-submission audit findings fixed: TS2345 at `socket/server.ts:155` (`presence-on-leave` → `presence-on-join`), explorer-prompt evidence paths redacted to neutral relative references (all 76 rebuilt prompts verified clean; historical prompt files untouched), docs corrected (typecheck claims, git/origin status, 16- vs 18-check final batches, README frontend server, "intended" heading). Typecheck exit 0, tests 117/117. Uncommitted. |
