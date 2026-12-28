@@ -5,8 +5,7 @@
   "type": "module",
   "description": "Independent agentic QA system for the FlytBase incident workspace (runs outside the product runtime).",
   "scripts": {
-    "baseline": "node src/orchestrator.js npm-baseline --baseline",
-    "run": "node src/orchestrator.js",
+    "round": "node src/orchestrator.js",
     "matrix": "node src/run-matrix.js",
     "report": "node src/report.js"
   },
