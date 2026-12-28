@@ -10,13 +10,15 @@ FlytBase Live Incident Response + independent agentic QA assignment.
 - Editor: VS Code
 - Primary coding agent: OpenCode
 - Docker: installed (server 29.9.3), stack running
-- Repository: `https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon`
+- Starter repository: `https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon`
+- Submission repository: `https://github.com/Sumit157/flyt-base-assesment`
 - Local clone: completed by user
 - Local deployment: Docker Compose (backend, simulator, frontend, video) on `localhost:4010` / `:4000`
 - Current branch / commit: `main` @ **`ea44f50`**. Phase 1 and Phase 2 commits (through `ea44f50`, including `fa8020f`) are **pushed to `origin`** (personal remote). Phase 3 Blocks 1–5 and Phase 6 (independent QA system) are implemented and verified but **entirely uncommitted and unpushed** (57 paths: 39 modified, 18 new — incl. `qa/` with its evidence). **Nothing has been pushed to `upstream`** (local `upstream/main` sits 3 commits behind `main`).
 - Node/npm versions: Node **v20.20.2** via fnm (`.node-version` pins it), npm from Node 20
 - Docker Compose service/container status: backend, simulator, frontend, video all built and running with Phase 3 code (full `docker compose up -d --build` re-verified at Block 5)
 - Remotes: `origin` (user fork), `upstream` (starter kit). **`upstream` is never touched.**
+- GitHub-only submission polish: branch `submission/final-polish`, based on `origin/main` at `5347afc`, contains eight small commits across README, submission docs, `current_state.md`, and `qa/package.json`. It has not been merged into `main`; the local working copy was not modified by these GitHub edits.
 
 ## Verified baseline (user-reported and screenshot-supported, 27 Dec 2026)
 - [x] Cockpit opens at `http://localhost:4010`; control panel at `http://localhost:4000/dashboard`.
@@ -108,4 +110,5 @@ Starter cockpit (map, telemetry, video, control panel, faults) unchanged and ver
 | 2026-12-27 | Phase 3 Blocks 3–4 | Chat, observations with validated images, multi-drone video grid; 117/117 tests; 34/34 live checks; reported and approved. |
 | 2026-12-27 | Phase 3 Block 5 | Integration audit (11/11), full documentation refresh, design document and demo script, final regression green. Uncommitted, awaiting review. |
 | 2026-12-28 | Phase 6 | Independent QA system implemented (`qa/`: runner, Playwright executor, 18 oracles, exploratory/diagnostic agents, reporter) + ten default-OFF bug toggles. Blind evaluation: 24/24 bug runs detected, 0 false positives, recovery green, 117/117 product tests re-verified. Docs refreshed. Uncommitted, awaiting review. |
+| 2026-12-28 | Submission documentation polish | Created `submission/final-polish` from `origin/main`; corrected README clone target and QA setup commands, cited fresh QA batch `F1798447912067`, replaced stale QA package scripts with existing entry points, and recorded the 43.2 MB evidence inventory. Changes are on the branch only; `main` and `upstream` were not changed. |
 | 2026-12-28 | Audit remediation | Pre-submission audit findings fixed: TS2345 at `socket/server.ts:155` (`presence-on-leave` → `presence-on-join`), explorer-prompt evidence paths redacted to neutral relative references (all 76 rebuilt prompts verified clean; historical prompt files untouched), docs corrected (typecheck claims, git/origin status, 16- vs 18-check final batches, README frontend server, "intended" heading). Typecheck exit 0, tests 117/117. Uncommitted. |
